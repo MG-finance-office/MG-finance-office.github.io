@@ -153,9 +153,7 @@ function applyPanel(name, scroll = true) {
   if (name === "chat") {
     chatDot.hidden = true;
     if (messages.length) lastSeenMessageId = messages[messages.length - 1].id;
-    if (chatReady) requestAnimationFrame(() => {
-      if (document.documentElement.scrollHeight - window.innerHeight > 8) scrollChatToBottom();
-    });
+    if (chatReady) requestAnimationFrame(scrollChatToBottom);
   }
   if (scroll) {
     try { history.replaceState(null, "", "#" + name); } catch (_) {}
@@ -379,11 +377,10 @@ function renderRecent() {
 
 /* ── 채팅 ───────────────────────────────────────────── */
 function isNearBottom() {
-  const d = document.documentElement;
-  return d.scrollHeight - window.scrollY - window.innerHeight < 160;
+  return chatLog.scrollHeight - chatLog.scrollTop - chatLog.clientHeight < 120;
 }
 function scrollChatToBottom() {
-  window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "auto" });
+  chatLog.scrollTop = chatLog.scrollHeight;
 }
 
 function renderChat(nearBottom) {
