@@ -198,7 +198,7 @@ input,select{font:inherit;color:inherit}
 .member{
   display:grid;grid-template-columns:3px 34px minmax(0,1fr);
   gap:12px;align-items:start;
-  padding:13px 0;
+  padding:10px 0;
   border-bottom:1px solid var(--line-soft);
 }
 .member:last-child{border-bottom:0;padding-bottom:2px}
@@ -217,7 +217,7 @@ input,select{font:inherit;color:inherit}
 .member-role{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;line-height:1.6}
 .member-status{
   margin-left:auto;
-  height:32px;padding:0 8px;
+  height:40px;padding:0 8px;
   border:1px solid var(--line);border-radius:8px;
   background:var(--paper);
   font-size:12px;font-weight:600;color:var(--ink-2);
@@ -232,7 +232,7 @@ input,select{font:inherit;color:inherit}
 .member-status.is-working{color:var(--emerald);border-color:#BFE8D8}
 .member-status.is-away{color:var(--muted)}
 .member-note{
-  width:100%;height:32px;
+  width:100%;height:34px;
   border:0;border-bottom:1px solid transparent;
   background:transparent;
   font-size:13.5px;color:var(--ink-2);
