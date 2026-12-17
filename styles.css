@@ -157,6 +157,7 @@ input,select{font:inherit;color:inherit}
 
 /* ───────── 본문 ───────── */
 .office{display:flex;flex-direction:column;min-height:100dvh}
+.office[hidden]{display:none}
 .band,.tabs{flex:none}
 .page{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;max-width:var(--max);width:100%;margin:0 auto;padding:var(--pad) var(--pad) 28px}
 .panel{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
