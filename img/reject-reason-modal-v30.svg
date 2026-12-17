@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="560" viewBox="0 0 390 560" font-family="'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif">
+  <rect width="390" height="560" fill="#F8FAFC"/>
+  <rect width="390" height="64" fill="#0F2E7A"/>
+  <rect x="16" y="17" width="30" height="30" rx="8" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.22)"/>
+  <text x="31" y="32" font-size="11" font-weight="800" fill="#fff" text-anchor="middle" dominant-baseline="central">MG</text>
+  <text x="56" y="32" font-size="15" font-weight="700" fill="#fff" dominant-baseline="central">MG Finance Office</text>
+  <rect x="16" y="84" width="358" height="128" rx="14" fill="#fff" stroke="#E2E8F0"/>
+  <text x="32" y="108" font-size="13" font-weight="700" fill="#64748B" dominant-baseline="central">오늘 맡긴 일</text>
+  <text x="32" y="140" font-size="17" font-weight="700" fill="#0F172A" dominant-baseline="central">결재 대기 항목</text>
+  <rect x="32" y="164" width="144" height="32" rx="9" fill="#1D4ED8"/>
+  <text x="104" y="180" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">승인</text>
+  <rect x="184" y="164" width="144" height="32" rx="9" fill="#fff" stroke="#E2E8F0"/>
+  <text x="256" y="180" font-size="14" font-weight="700" fill="#B42318" text-anchor="middle" dominant-baseline="central">반려</text>
+  <rect width="390" height="560" fill="rgba(15,23,42,.45)"/>
+  <rect x="20" y="204" width="350" height="242" rx="20" fill="rgba(15,23,42,.25)"/>
+  <rect x="20" y="196" width="350" height="242" rx="20" fill="#fff"/>
+  <text x="42" y="230" font-size="19" font-weight="700" fill="#0F172A" dominant-baseline="central">반려 사유</text>
+  <rect x="40" y="256" width="310" height="88" rx="13" fill="rgba(29,78,216,.12)"/>
+  <rect x="42" y="258" width="306" height="84" rx="12" fill="#fff" stroke="#1D4ED8" stroke-width="1.5"/>
+  <line x1="56" y1="272" x2="56" y2="294" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="336" y="328" font-size="12" fill="#94A3B8" text-anchor="end" dominant-baseline="central">0/200</text>
+  <rect x="192" y="370" width="72" height="48" rx="10" fill="#F1F5F9"/>
+  <text x="228" y="394" font-size="15" font-weight="700" fill="#334155" text-anchor="middle" dominant-baseline="central">취소</text>
+  <rect x="272" y="370" width="76" height="48" rx="10" fill="#B42318"/>
+  <text x="310" y="394" font-size="15" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">반려</text>
+</svg>
