@@ -245,63 +245,81 @@ function watchTasks() {
 }
 
 /* ── 멤버 ───────────────────────────────────────────── */
+function buildMemberRow(m) {
+  const li = document.createElement("li");
+  li.className = "member";
+  li.dataset.id = m.id;
+  li.style.setProperty("--c", MEMBER_COLOR[m.id] || "#64748B");
+
+  const bar = document.createElement("span");
+  bar.className = "member-bar";
+
+  const init = document.createElement("span");
+  init.className = "member-init";
+
+  const body = document.createElement("div");
+  body.className = "member-body";
+
+  const head = document.createElement("div");
+  head.className = "member-head";
+
+  const name = document.createElement("span");
+  name.className = "member-name";
+
+  const role = document.createElement("span");
+  role.className = "member-role";
+
+  const sel = document.createElement("select");
+  sel.className = "member-status";
+  MEMBER_STATES.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s; o.textContent = s;
+    sel.appendChild(o);
+  });
+  sel.addEventListener("change", () => saveMember(li.dataset.id, { status: sel.value }));
+
+  head.append(name, role, sel);
+
+  const note = document.createElement("input");
+  note.className = "member-note";
+  note.type = "text";
+  note.maxLength = 80;
+  note.placeholder = "한 줄 상태 메시지";
+  note.addEventListener("change", () => saveMember(li.dataset.id, { note: note.value.trim() }));
+
+  body.append(head, note);
+  li.append(bar, init, body);
+  return li;
+}
+
+function updateMemberRow(li, m) {
+  li.style.setProperty("--c", MEMBER_COLOR[m.id] || "#64748B");
+  li.querySelector(".member-init").textContent = (m.name || "?").slice(0, 1);
+  li.querySelector(".member-name").textContent = m.name || "";
+  li.querySelector(".member-role").textContent = m.role || "";
+
+  const sel = li.querySelector(".member-status");
+  sel.setAttribute("aria-label", (m.name || "") + " 상태");
+  if (document.activeElement !== sel) sel.value = MEMBER_STATES.includes(m.status) ? m.status : "대기";
+  sel.classList.toggle("is-working", m.status === "작업 중");
+  sel.classList.toggle("is-away", m.status === "자리 비움" || m.status === "퇴근");
+
+  const note = li.querySelector(".member-note");
+  note.setAttribute("aria-label", (m.name || "") + " 한 줄 상태 메시지");
+  if (document.activeElement !== note && note.value !== (m.note || "")) note.value = m.note || "";
+}
+
 function renderMembers() {
-  memberList.textContent = "";
-  members.forEach(m => {
-    const color = MEMBER_COLOR[m.id] || "#64748B";
-    const li = document.createElement("li");
-    li.className = "member";
-    li.dataset.id = m.id;
-    li.style.setProperty("--c", color);
-
-    const bar = document.createElement("span");
-    bar.className = "member-bar";
-
-    const init = document.createElement("span");
-    init.className = "member-init";
-    init.textContent = (m.name || "?").slice(0, 1);
-
-    const body = document.createElement("div");
-    body.className = "member-body";
-
-    const head = document.createElement("div");
-    head.className = "member-head";
-
-    const name = document.createElement("span");
-    name.className = "member-name";
-    name.textContent = m.name || "";
-
-    const role = document.createElement("span");
-    role.className = "member-role";
-    role.textContent = m.role || "";
-
-    const sel = document.createElement("select");
-    sel.className = "member-status";
-    sel.setAttribute("aria-label", m.name + " 상태");
-    MEMBER_STATES.forEach(s => {
-      const o = document.createElement("option");
-      o.value = s; o.textContent = s;
-      if (s === m.status) o.selected = true;
-      sel.appendChild(o);
-    });
-    sel.classList.toggle("is-working", m.status === "작업 중");
-    sel.classList.toggle("is-away", m.status === "자리 비움" || m.status === "퇴근");
-    sel.addEventListener("change", () => saveMember(m.id, { status: sel.value }));
-
-    head.append(name, role, sel);
-
-    const note = document.createElement("input");
-    note.className = "member-note";
-    note.type = "text";
-    note.maxLength = 80;
-    note.placeholder = "한 줄 상태 메시지";
-    note.value = m.note || "";
-    note.setAttribute("aria-label", m.name + " 한 줄 상태 메시지");
-    note.addEventListener("change", () => saveMember(m.id, { note: note.value.trim() }));
-
-    body.append(head, note);
-    li.append(bar, init, body);
-    memberList.appendChild(li);
+  const order = members.map(m => m.id);
+  Array.from(memberList.children).forEach(li => {
+    if (!li.dataset.id || !order.includes(li.dataset.id)) li.remove();
+  });
+  members.forEach((m, idx) => {
+    let li = memberList.querySelector('.member[data-id="' + m.id + '"]');
+    if (li) updateMemberRow(li, m);
+    else li = buildMemberRow(m);
+    const at = memberList.children[idx];
+    if (at !== li) memberList.insertBefore(li, at || null);
   });
 }
 
@@ -534,7 +552,7 @@ async function cycleTask(t) {
 }
 
 async function removeTask(t) {
-  if (!window.confirm("‘" + (t.title || "할 일") + "’을(를) 목록에서 지울까요?")) return;
+  if (!window.confirm("‘" + (t.title || "할 일") + "’" + josa(t.title || "", "을", "를") + " 목록에서 지울까요?")) return;
   try {
     await deleteDoc(doc(db, "tasks", t.id));
     toast("지웠습니다.");
