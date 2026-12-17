@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2E7A">
+<meta name="description" content="MG Finance Office — 조명관 FC의 1인 AI 오피스">
+<title>MG Finance Office</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D4ED8'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='12' font-weight='700' fill='white' text-anchor='middle'%3EMG%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 입장 -->
+<div class="gate" id="gate">
+  <form class="gate-card" id="loginForm" novalidate>
+    <div class="gate-mark" aria-hidden="true">MG</div>
+    <h1 class="gate-title">MG Finance Office</h1>
+    <p class="gate-sub">조명관 FC의 1인 AI 오피스</p>
+
+    <input type="text" name="username" autocomplete="username" value="mg-office" readonly hidden aria-hidden="true" tabindex="-1" class="sr-only">
+    <label class="field-label" for="pw">입장 비밀번호</label>
+    <input class="field-input" id="pw" type="password" name="password" autocomplete="current-password"
+           inputmode="text" required spellcheck="false" placeholder="비밀번호">
+    <p class="gate-error" id="gateError" role="alert" hidden>비밀번호가 맞지 않습니다.</p>
+    <button class="btn-primary" type="submit" id="gateBtn">들어가기</button>
+    <p class="gate-hint">한 번 들어간 기기에서는 다음부터 바로 열립니다.<br>비밀번호를 저장하면 삼성 패스·구글 비밀번호 관리자로도 채워집니다.</p>
+  </form>
+</div>
+
+<!-- 오피스 -->
+<div class="office" id="office" hidden>
+  <header class="band">
+    <div class="band-inner">
+      <div class="band-top">
+        <span class="band-mark" aria-hidden="true">MG</span>
+        <p class="band-name">MG Finance Office</p>
+        <div class="band-tools">
+          <span class="live" id="live" title="실시간 연결 상태">
+            <i class="live-dot" aria-hidden="true"></i><span class="live-text" id="liveText">연결 중</span>
+          </span>
+          <button class="lock-btn" id="lockBtn" type="button">잠금</button>
+        </div>
+      </div>
+      <p class="band-date" id="bandDate">—</p>
+      <p class="band-line" id="officeLine">사무실을 열고 있습니다…</p>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="오피스 메뉴">
+    <button class="tab is-on" role="tab" type="button" data-panel="status" aria-selected="true">전체 현황</button>
+    <button class="tab" role="tab" type="button" data-panel="chat" aria-selected="false">사내 채팅방<span class="tab-dot" id="chatDot" hidden></span></button>
+    <button class="tab" role="tab" type="button" data-panel="tasks" aria-selected="false">오늘 맡긴 일</button>
+    <button class="tab" role="tab" type="button" data-panel="assets" aria-selected="false">자산·루틴</button>
+  </nav>
+
+  <main class="page">
+
+    <!-- 1. 전체 현황 -->
+    <section class="panel is-on" id="panel-status" role="tabpanel" aria-labelledby="tab-status">
+      <div class="sheet">
+        <div class="cols">
+
+          <div class="col">
+            <div class="sec-head">
+              <h2 class="sec-title">함께 일하는 사람</h2>
+              <span class="sec-note">상태를 눌러 바꿀 수 있어요</span>
+            </div>
+            <ul class="members" id="memberList">
+              <li class="member is-placeholder" aria-hidden="true"><span class="member-bar"></span><span class="member-init"></span><span class="member-body"><span class="ph-line w50"></span><span class="ph-line w30"></span></span></li>
+              <li class="member is-placeholder" aria-hidden="true"><span class="member-bar"></span><span class="member-init"></span><span class="member-body"><span class="ph-line w40"></span><span class="ph-line w25"></span></span></li>
+              <li class="member is-placeholder" aria-hidden="true"><span class="member-bar"></span><span class="member-init"></span><span class="member-body"><span class="ph-line w45"></span><span class="ph-line w30"></span></span></li>
+            </ul>
+          </div>
+
+          <div class="col">
+            <div class="sec-head">
+              <h2 class="sec-title">오늘</h2>
+              <span class="sec-note" id="todayNote">—</span>
+            </div>
+            <dl class="counts" id="counts">
+              <div class="count"><dt>맡긴 일</dt><dd id="cTotal">0</dd></div>
+              <div class="count"><dt>진행 중</dt><dd id="cDoing">0</dd></div>
+              <div class="count"><dt>완료</dt><dd id="cDone">0</dd></div>
+            </dl>
+
+            <div class="sec-head sec-head--sub">
+              <h2 class="sec-title">최근 대화</h2>
+              <button class="link-btn" type="button" data-goto="chat">채팅방 열기</button>
+            </div>
+            <ul class="recent" id="recentChat">
+              <li class="empty">아직 대화가 없습니다. 채팅방에서 첫마디를 남겨 보세요.</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 사내 채팅방 -->
+    <section class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
+      <div class="sheet sheet--chat">
+        <div class="chat-head">
+          <h2 class="sec-title">사내 채팅방</h2>
+          <p class="sec-note" id="chatHint">실시간으로 오갑니다</p>
+        </div>
+
+        <ul class="log" id="chatLog" aria-live="polite">
+          <li class="empty">아직 대화가 없습니다. 아래에서 첫마디를 남겨 보세요.</li>
+        </ul>
+
+        <form class="composer" id="chatForm">
+          <div class="who" id="whoChips" role="group" aria-label="작성자">
+            <button class="chip is-on" type="button" data-author="대표" aria-pressed="true"><i style="--c:var(--blue)"></i>대표(명관)</button>
+            <button class="chip" type="button" data-author="피클" aria-pressed="false"><i style="--c:var(--emerald)"></i>피클(비서)</button>
+            <button class="chip" type="button" data-author="뮤즈" aria-pressed="false"><i style="--c:var(--violet)"></i>뮤즈(제작)</button>
+          </div>
+          <div class="quick" id="quickLines" role="group" aria-label="빠른 문구">
+            <button class="quick-btn" type="button">확인했어요</button>
+            <button class="quick-btn" type="button">진행 중</button>
+            <button class="quick-btn" type="button">완료 보고</button>
+            <button class="quick-btn" type="button">허락 요청</button>
+          </div>
+          <div class="composer-row">
+            <input class="composer-input" id="chatInput" type="text" autocomplete="off" placeholder="메시지를 입력하세요" aria-label="메시지">
+            <button class="send" type="submit" id="sendBtn" aria-label="보내기">보내기</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. 오늘 맡긴 일 -->
+    <section class="panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden>
+      <div class="sheet">
+        <div class="sec-head">
+          <h2 class="sec-title">오늘 맡긴 일</h2>
+          <span class="sec-note"><span id="taskCount">0</span>건 · 상태를 눌러 다음 단계로</span>
+        </div>
+
+        <form class="newtask" id="taskForm">
+          <input class="field-input" id="taskTitle" type="text" placeholder="무엇을 맡길까요?" aria-label="할 일 제목" required maxlength="120" autocomplete="off">
+          <div class="newtask-row">
+            <div class="owner" id="ownerChips" role="group" aria-label="담당자">
+              <button class="chip chip--sm is-on" type="button" data-owner="피클" aria-pressed="true"><i style="--c:var(--emerald)"></i>피클</button>
+              <button class="chip chip--sm" type="button" data-owner="뮤즈" aria-pressed="false"><i style="--c:var(--violet)"></i>뮤즈</button>
+              <button class="chip chip--sm" type="button" data-owner="대표" aria-pressed="false"><i style="--c:var(--blue)"></i>대표</button>
+            </div>
+            <button class="btn-small" type="submit">추가</button>
+          </div>
+        </form>
+
+        <ul class="tasks" id="taskList">
+          <li class="empty">아직 맡긴 일이 없습니다. 위에서 첫 일을 추가하세요.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. 자산·루틴 -->
+    <section class="panel" id="panel-assets" role="tabpanel" aria-labelledby="tab-assets" hidden>
+      <div class="sheet">
+        <div class="sec-head">
+          <h2 class="sec-title">운영 중인 자산·루틴</h2>
+          <span class="sec-note">고객 정보는 담지 않습니다</span>
+        </div>
+        <ul class="assets">
+          <li class="asset">
+            <span class="asset-state is-live">운영 중</span>
+            <div class="asset-body">
+              <h3 class="asset-name">FC 고객 관리판</h3>
+              <p class="asset-desc">노션 계약고객 관리와 실시간 연동. 계약·보장 일정·안내 문구를 한 화면에서 봅니다.</p>
+            </div>
+          </li>
+          <li class="asset">
+            <span class="asset-state is-live">운영 중</span>
+            <div class="asset-body">
+              <h3 class="asset-name">보험 면책·감액 계산기</h3>
+              <p class="asset-desc">상담 현장용. 특약을 고르면 50%·100% 보장 개시일과 감액 기간을 계산합니다.</p>
+            </div>
+          </li>
+          <li class="asset">
+            <span class="asset-state is-live">운영 중</span>
+            <div class="asset-body">
+              <h3 class="asset-name">아침 데일리·일정 브리핑</h3>
+              <p class="asset-desc">매일 08:00. 오늘 일정과 고객에게 보낼 데일리 메시지 초안을 준비합니다.</p>
+            </div>
+          </li>
+          <li class="asset">
+            <span class="asset-state is-live">운영 중</span>
+            <div class="asset-body">
+              <h3 class="asset-name">미팅 브리핑 &amp; 일지 체크</h3>
+              <p class="asset-desc">미팅 30분 전 브리핑, 끝나고 1시간 뒤 상담 일지 작성을 확인합니다.</p>
+            </div>
+          </li>
+          <li class="asset">
+            <span class="asset-state">준비 중</span>
+            <div class="asset-body">
+              <h3 class="asset-name">네이버 보험 블로그</h3>
+              <p class="asset-desc">'조명관의 든든한 보험 이야기'. 기본 세팅을 마치면 정보글을 올립니다.</p>
+            </div>
+          </li>
+        </ul>
+        <p class="foot">이 페이지는 MG Finance Office의 운영 현황만 다룹니다. 고객 이름·연락처·계약 내용은 여기에 저장하지 않습니다.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
