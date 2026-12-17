@@ -360,7 +360,7 @@ function renderSummary() {
     if (i) {
       const sep = document.createElement("span");
       sep.className = "dim";
-      sep.textContent = " · ";
+      sep.textContent = " ·\u00A0";
       officeLine.appendChild(sep);
     }
     const seg = document.createElement("span");
