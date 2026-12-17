@@ -454,6 +454,11 @@ function renderSummary() {
   $("#cDoing").textContent = doing;
   $("#cDone").textContent = done;
   $("#taskCount").textContent = tasks.length;
+  const approvalWaiting = tasks.filter(t => t.approval === "대기").length;
+  const approvalBadge = $("#approvalBadge");
+  approvalBadge.hidden = approvalWaiting === 0;
+  approvalBadge.textContent = approvalWaiting > 99 ? "99+" : String(approvalWaiting);
+  approvalBadge.setAttribute("aria-label", "결재 대기 " + approvalWaiting + "건");
   $("#todayNote").textContent = new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
 
   const working = members.filter(m => m.status === "작업 중").map(m => m.name).filter(Boolean);
@@ -524,8 +529,7 @@ function scrollChatToUnread() {
 }
 
 const IMAGE_PREVIEW_HOSTS = new Set([
-  "mg-finance-office.github.io",
-  "muse.ai"
+  "mg-finance-office.github.io"
 ]);
 const IMAGE_PREVIEW_EXTENSIONS = [".png", ".jpg", ".webp"];
 
@@ -784,6 +788,33 @@ function renderTasks() {
       meta.append(d2, mDone);
     }
     body.append(title, meta);
+    if (t.approval === "대기" || t.approval === "승인" || t.approval === "반려") {
+      const approval = document.createElement("div");
+      approval.className = "task-approval";
+      if (t.approval === "대기") {
+        const label = document.createElement("span");
+        label.className = "approval-label";
+        label.textContent = "대표 결재 대기";
+        const approve = document.createElement("button");
+        approve.type = "button";
+        approve.className = "approval-btn approval-btn--approve";
+        approve.textContent = "승인";
+        approve.addEventListener("click", () => decideTask(t, "승인"));
+        const reject = document.createElement("button");
+        reject.type = "button";
+        reject.className = "approval-btn approval-btn--reject";
+        reject.textContent = "반려";
+        reject.addEventListener("click", () => decideTask(t, "반려"));
+        approval.append(label, approve, reject);
+      } else {
+        const label = document.createElement("span");
+        label.className = "approval-result";
+        label.dataset.approval = t.approval;
+        label.textContent = "대표 " + t.approval + (t.approvalAt ? " · " + hhmm(toDate(t.approvalAt)) : "");
+        approval.append(label);
+      }
+      body.append(approval);
+    }
 
     const del = document.createElement("button");
     del.type = "button";
@@ -795,6 +826,28 @@ function renderTasks() {
     li.append(btn, body, del);
     taskList.appendChild(li);
   });
+}
+
+async function decideTask(t, decision) {
+  if (!["승인", "반려"].includes(decision)) return;
+  try {
+    await updateDoc(doc(db, "tasks", t.id), {
+      approval: decision,
+      approvalBy: "대표",
+      approvalAt: Timestamp.now(),
+      approvalNote: "",
+      updatedAt: Timestamp.now()
+    });
+    await addDoc(collection(db, "messages"), {
+      author: "대표",
+      text: "[대표 결재] ‘" + (t.title || "할 일") + "’ " + decision + "했습니다.",
+      createdAt: Timestamp.now()
+    });
+    toast(decision + "했습니다.");
+  } catch (err) {
+    console.error(err);
+    toast("결재를 저장하지 못했습니다.");
+  }
 }
 
 async function cycleTask(t) {

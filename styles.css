@@ -447,3 +447,12 @@ input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
 }
+
+.task-approval{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.approval-label{font-size:12px;font-weight:700;color:#9A3412;background:#FFF7ED;border:1px solid #FED7AA;border-radius:999px;padding:5px 9px}
+.approval-btn{min-height:44px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:700}
+.approval-btn--approve{background:var(--blue);color:#fff}
+.approval-btn--reject{background:var(--paper);color:var(--ink-2);border:1px solid var(--line)}
+.approval-result{font-size:12px;font-weight:700;border-radius:999px;padding:5px 9px;border:1px solid var(--line);color:var(--muted);background:var(--ground)}
+.approval-result[data-approval="승인"]{color:var(--emerald);border-color:#BFE8D8;background:#F1FAF6}
+.approval-result[data-approval="반려"]{color:var(--danger);border-color:#FECACA;background:#FEF2F2}

@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D4ED8'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='12' font-weight='700' fill='white' text-anchor='middle'%3EMG%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=27">
+<link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body>
 
@@ -53,7 +53,7 @@
     <button class="tab is-on" id="tab-status" role="tab" type="button" data-panel="status" aria-selected="true" aria-controls="panel-status">전체 현황</button>
     <button class="tab" id="tab-chat" role="tab" type="button" data-panel="chat" aria-selected="false" aria-controls="panel-chat">팀 채팅방<span class="tab-badge" id="chatBadge" hidden aria-label="안 읽은 글"></span></button>
     <button class="tab" id="tab-log" role="tab" type="button" data-panel="log" aria-selected="false" aria-controls="panel-log">업무 기록판</button>
-    <button class="tab" id="tab-tasks" role="tab" type="button" data-panel="tasks" aria-selected="false" aria-controls="panel-tasks">오늘 맡긴 일</button>
+    <button class="tab" id="tab-tasks" role="tab" type="button" data-panel="tasks" aria-selected="false" aria-controls="panel-tasks">오늘 맡긴 일<span class="tab-badge" id="approvalBadge" hidden aria-label="결재 대기"></span></button>
     <button class="tab" id="tab-assets" role="tab" type="button" data-panel="assets" aria-selected="false" aria-controls="panel-assets">자산·루틴</button>
   </nav>
 
@@ -223,6 +223,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="app.js?v=27"></script>
+<script type="module" src="app.js?v=28"></script>
 </body>
 </html>
