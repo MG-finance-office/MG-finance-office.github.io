@@ -162,10 +162,10 @@ input,select{font:inherit;color:inherit}
 .tab-dot[hidden]{display:none}
 
 /* ───────── 본문 ───────── */
-.office{display:flex;flex-direction:column;min-height:100dvh}
+.office{display:flex;flex-direction:column;height:100dvh;min-height:100dvh;overflow:hidden}
 .office[hidden]{display:none}
 .band,.tabs{flex:none}
-.page{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0;max-width:var(--max);width:100%;margin:0 auto;padding:var(--pad) var(--pad) 28px}
+.page{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0;max-width:var(--max);width:100%;margin:0 auto;padding:var(--pad) var(--pad) 28px;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 .panel{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0}
 .panel[hidden]{display:none}
 .sheet{
