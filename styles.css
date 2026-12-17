@@ -182,7 +182,6 @@ input,select{font:inherit;color:inherit}
   .cols{grid-template-columns:1fr 1fr;gap:0}
   .col:first-child{padding-right:32px;border-right:1px solid var(--line-soft)}
   .col:last-child{padding-left:32px}
-  .composer{margin:0 -24px;width:calc(100% + 48px);max-width:calc(100% + 48px);padding:10px 24px 14px}
 }
 
 /* 섹션 머리 */
@@ -295,6 +294,10 @@ input,select{font:inherit;color:inherit}
   background:var(--paper);
   border-top:1px solid var(--line-soft);
   display:grid;gap:8px;
+}
+/* 카드 여백이 24px인 넓은 화면에서는 컴포저도 24px 기준 */
+@media (min-width:760px){
+  .composer{margin:0 -24px;width:calc(100% + 48px);max-width:calc(100% + 48px);padding:10px 24px 14px}
 }
 .who{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;max-width:100%}
 .who::-webkit-scrollbar{display:none}
