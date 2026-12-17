@@ -422,7 +422,7 @@ function renderChat(nearBottom) {
     chatLog.appendChild(li);
   });
   chatReady = true;
-  if (first || nearBottom) requestAnimationFrame(scrollChatToBottom);
+  if (activePanel === "chat" && (first || nearBottom)) requestAnimationFrame(scrollChatToBottom);
 }
 
 document.querySelectorAll("#whoChips .chip").forEach(c => {
