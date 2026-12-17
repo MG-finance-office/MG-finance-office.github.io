@@ -316,8 +316,8 @@ function renderMembers() {
   });
   members.forEach((m, idx) => {
     let li = memberList.querySelector('.member[data-id="' + m.id + '"]');
-    if (li) updateMemberRow(li, m);
-    else li = buildMemberRow(m);
+    if (!li) li = buildMemberRow(m);
+    updateMemberRow(li, m);
     const at = memberList.children[idx];
     if (at !== li) memberList.insertBefore(li, at || null);
   });
