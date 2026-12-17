@@ -31,6 +31,7 @@ body{
   font-size:15px;
   line-height:1.65;
   letter-spacing:-0.005em;
+  word-break:keep-all;
   -webkit-font-smoothing:antialiased;
   font-feature-settings:"tnum" 1;
 }
@@ -277,7 +278,7 @@ input,select{font:inherit;color:inherit}
 .msg-head{display:flex;align-items:baseline;gap:8px}
 .msg-who{font-size:12px;font-weight:700;color:var(--c,var(--ink-2));letter-spacing:-0.01em}
 .msg-time{margin-left:auto;font-size:11.5px;color:var(--muted)}
-.msg-text{font-size:14.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.msg-text{font-size:14.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;margin-top:2px}
 .msg.is-mine{border-left-color:var(--blue)}
 .msg.is-new{animation:msgIn .35s ease-out 1}
 @keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
