@@ -283,6 +283,8 @@ input,select{font:inherit;color:inherit}
 .msg-who{font-size:12px;font-weight:700;color:var(--c,var(--ink-2));letter-spacing:-0.01em}
 .msg-time{margin-left:auto;font-size:11.5px;color:var(--muted)}
 .msg-text{font-size:14.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;margin-top:2px}
+.msg-image-link{display:block;width:fit-content;max-width:min(100%,560px);margin-top:9px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface,#fff)}
+.msg-image{display:block;width:auto;max-width:100%;height:auto;max-height:440px;object-fit:contain}
 .msg.is-mine{border-left-color:var(--blue)}
 .msg.is-new{animation:msgIn .35s ease-out 1}
 .unread-divider{display:flex;align-items:center;gap:10px;margin:14px 0 4px;color:var(--danger);font-size:12px;font-weight:700;white-space:nowrap}

@@ -523,6 +523,54 @@ function scrollChatToUnread() {
   else scrollChatToBottom();
 }
 
+const IMAGE_PREVIEW_HOSTS = new Set([
+  "mg-finance-office.github.io",
+  "muse.ai"
+]);
+const IMAGE_PREVIEW_EXTENSIONS = [".png", ".jpg", ".webp"];
+
+function imagePreviewUrls(text) {
+  const candidates = String(text || "").match(/https:\/\/[^\s<>"']+/g) || [];
+  const urls = [];
+  for (const candidate of candidates) {
+    const cleaned = candidate.replace(/[)\]}>.,!?;:]+$/g, "");
+    try {
+      const url = new URL(cleaned);
+      const pathname = url.pathname.toLowerCase();
+      if (!IMAGE_PREVIEW_HOSTS.has(url.hostname)) continue;
+      if (!IMAGE_PREVIEW_EXTENSIONS.some(ext => pathname.endsWith(ext))) continue;
+      if (!urls.includes(url.href)) urls.push(url.href);
+      if (urls.length >= 4) break;
+    } catch {
+      // 주소 형식이 아니면 글만 보여 준다.
+    }
+  }
+  return urls;
+}
+
+function appendImagePreviews(li, text) {
+  imagePreviewUrls(text).forEach(url => {
+    const link = document.createElement("a");
+    link.className = "msg-image-link";
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", "첨부 이미지 원본 열기");
+
+    const img = document.createElement("img");
+    img.className = "msg-image";
+    img.src = url;
+    img.alt = "첨부 이미지 미리보기";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.referrerPolicy = "no-referrer";
+    img.addEventListener("error", () => link.remove(), { once: true });
+
+    link.appendChild(img);
+    li.appendChild(link);
+  });
+}
+
 function renderChat(nearBottom) {
   const first = !chatReady;
   chatLog.textContent = "";
@@ -562,6 +610,7 @@ function renderChat(nearBottom) {
     text.textContent = m.text || "";
 
     li.append(head, text);
+    appendImagePreviews(li, m.text || "");
     chatLog.appendChild(li);
   });
   chatReady = true;
