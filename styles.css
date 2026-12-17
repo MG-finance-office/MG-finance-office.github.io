@@ -156,7 +156,7 @@ input,select{font:inherit;color:inherit}
 .tab-dot[hidden]{display:none}
 
 /* ───────── 본문 ───────── */
-.page{max-width:var(--max);margin:0 auto;padding:var(--pad) var(--pad) 96px}
+.page{max-width:var(--max);margin:0 auto;padding:var(--pad) var(--pad) 28px}
 .panel[hidden]{display:none}
 .sheet{
   background:var(--paper);
@@ -169,7 +169,9 @@ input,select{font:inherit;color:inherit}
 
 @media (min-width:760px){
   .sheet{padding:22px 24px}
-  .page{padding:22px var(--pad) 96px}
+  .page{padding:22px var(--pad) 32px}
+  .band-inner{padding:18px 32px 20px}
+  .tabs{padding:0 32px}
   .cols{grid-template-columns:1fr 1fr;gap:0}
   .col:first-child{padding-right:32px;border-right:1px solid var(--line-soft)}
   .col:last-child{padding-left:32px}
@@ -224,12 +226,13 @@ input,select{font:inherit;color:inherit}
 .member-status.is-away{color:var(--muted)}
 .member-note{
   width:100%;height:36px;
-  border:0;border-bottom:1px solid var(--line-soft);
+  border:0;border-bottom:1px solid transparent;
   background:transparent;
   font-size:13.5px;color:var(--ink-2);
   border-radius:0;
   padding:0 2px;
 }
+.member-note:hover{border-bottom-color:var(--line-soft)}
 .member-note::placeholder{color:#9AA8B8}
 .member-note:focus{outline:none;border-bottom-color:var(--blue)}
 
@@ -256,10 +259,10 @@ input,select{font:inherit;color:inherit}
 .recent .r-text{grid-column:1/-1;min-width:0;font-size:13.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ───── 채팅 ───── */
-.sheet--chat{display:flex;flex-direction:column;min-height:calc(100dvh - 230px);padding-bottom:0}
+.sheet--chat{display:flex;flex-direction:column;min-height:calc(100dvh - 200px);padding-bottom:0}
 .chat-head{display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line-soft)}
-.log{flex:1;padding:4px 0 8px}
-.log .empty{padding:24px 0}
+.log{flex:1;display:flex;flex-direction:column;padding:4px 0 8px}
+.log .empty{margin:auto;text-align:center;padding:24px 0}
 .msg{
   padding:13px 0 13px 11px;
   border-left:2px solid var(--c,var(--line));
@@ -331,9 +334,9 @@ input,select{font:inherit;color:inherit}
 .chip--sm{height:32px;padding:0 10px;font-size:12.5px}
 .btn-small{
   margin-left:auto;height:40px;padding:0 16px;border-radius:8px;
-  background:var(--ink);color:#fff;font-size:13.5px;font-weight:600;
+  background:var(--blue);color:#fff;font-size:13.5px;font-weight:600;
 }
-.btn-small:active{background:#1E293B}
+.btn-small:active{background:#1A45C0}
 
 .tasks{margin-top:6px}
 .task{

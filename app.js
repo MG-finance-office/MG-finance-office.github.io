@@ -153,7 +153,9 @@ function applyPanel(name, scroll = true) {
   if (name === "chat") {
     chatDot.hidden = true;
     if (messages.length) lastSeenMessageId = messages[messages.length - 1].id;
-    if (chatReady) requestAnimationFrame(scrollChatToBottom);
+    if (chatReady) requestAnimationFrame(() => {
+      if (document.documentElement.scrollHeight - window.innerHeight > 8) scrollChatToBottom();
+    });
   }
   if (scroll) {
     try { history.replaceState(null, "", "#" + name); } catch (_) {}
