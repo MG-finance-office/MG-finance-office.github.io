@@ -10,6 +10,11 @@
 </style>
 </head>
 <body>
-<iframe src="./" title="모바일 미리보기"></iframe>
+<iframe id="f" src="./index.html?pv=1" title="모바일 미리보기"></iframe>
+<script>
+  document.getElementById("f").addEventListener("load", function () {
+    try { this.contentWindow.scrollTo(0, 0); } catch (e) {}
+  });
+</script>
 </body>
 </html>
