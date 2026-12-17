@@ -53,6 +53,7 @@ let owner = "피클";
 let activePanel = "status";
 let chatReady = false;
 let myLastDocId = null;
+let lastSeenMessageId = null;
 
 /* ── 유틸 ───────────────────────────────────────────── */
 function hhmm(date) {
@@ -95,7 +96,6 @@ function showOffice() {
   });
   boot();
   applyPanel(activePanel, false);
-  setTimeout(() => chatInput.blur(), 30);
 }
 
 if (!window.crypto || !window.crypto.subtle) {
@@ -152,6 +152,7 @@ function applyPanel(name, scroll = true) {
   Object.entries(panels).forEach(([k, el]) => { el.hidden = k !== name; });
   if (name === "chat") {
     chatDot.hidden = true;
+    if (messages.length) lastSeenMessageId = messages[messages.length - 1].id;
     if (chatReady) requestAnimationFrame(scrollChatToBottom);
   }
   if (scroll) {
@@ -220,9 +221,10 @@ function watchMessages() {
       renderChat(nearBottom);
       renderRecent();
       renderSummary();
-      if (activePanel !== "chat" && messages.length && messages[messages.length - 1].id !== myLastDocId) {
-        const last = messages[messages.length - 1];
-        if (last.author !== "대표" && chatReady) chatDot.hidden = false;
+      const last = messages[messages.length - 1];
+      if (last) {
+        if (activePanel === "chat") { lastSeenMessageId = last.id; chatDot.hidden = true; }
+        else if (last.id !== lastSeenMessageId && last.author !== "대표") chatDot.hidden = false;
       }
     },
     (err) => { console.error(err); setLive("off", "연결 끊김"); }

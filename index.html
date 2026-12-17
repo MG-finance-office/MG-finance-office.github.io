@@ -20,7 +20,7 @@
     <h1 class="gate-title">MG Finance Office</h1>
     <p class="gate-sub">조명관 FC의 1인 AI 오피스</p>
 
-    <input type="text" name="username" autocomplete="username" value="mg-office" readonly hidden aria-hidden="true" tabindex="-1" class="sr-only">
+    <input type="text" name="username" autocomplete="username" value="mg-office" readonly tabindex="-1" aria-hidden="true" class="sr-only">
     <label class="field-label" for="pw">입장 비밀번호</label>
     <input class="field-input" id="pw" type="password" name="password" autocomplete="current-password"
            inputmode="text" required spellcheck="false" placeholder="비밀번호">
@@ -50,10 +50,10 @@
   </header>
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="오피스 메뉴">
-    <button class="tab is-on" role="tab" type="button" data-panel="status" aria-selected="true">전체 현황</button>
-    <button class="tab" role="tab" type="button" data-panel="chat" aria-selected="false">사내 채팅방<span class="tab-dot" id="chatDot" hidden></span></button>
-    <button class="tab" role="tab" type="button" data-panel="tasks" aria-selected="false">오늘 맡긴 일</button>
-    <button class="tab" role="tab" type="button" data-panel="assets" aria-selected="false">자산·루틴</button>
+    <button class="tab is-on" role="tab" type="button" data-panel="status" aria-selected="true" aria-controls="panel-status">전체 현황</button>
+    <button class="tab" role="tab" type="button" data-panel="chat" aria-selected="false" aria-controls="panel-chat">사내 채팅방<span class="tab-dot" id="chatDot" hidden></span></button>
+    <button class="tab" role="tab" type="button" data-panel="tasks" aria-selected="false" aria-controls="panel-tasks">오늘 맡긴 일</button>
+    <button class="tab" role="tab" type="button" data-panel="assets" aria-selected="false" aria-controls="panel-assets">자산·루틴</button>
   </nav>
 
   <main class="page">
