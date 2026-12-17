@@ -375,7 +375,7 @@ function renderRecent() {
   if (!messages.length) {
     const li = document.createElement("li");
     li.className = "empty";
-    li.textContent = "아직 기록이 없습니다. 기록판에서 첫 기록을 남겨 보세요.";
+    li.textContent = "아직 기록이 없습니다. 업무 기록판에서 첫 기록을 남겨 보세요.";
     recentChat.appendChild(li);
     return;
   }
@@ -396,7 +396,7 @@ function renderRecent() {
   });
 }
 
-/* ── 업무기록판 ─────────────────────────────────────── */
+/* ── 업무 기록판 ─────────────────────────────────────── */
 function isNearBottom() {
   return chatLog.scrollHeight - chatLog.scrollTop - chatLog.clientHeight < 120;
 }
