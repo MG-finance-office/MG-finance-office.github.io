@@ -810,7 +810,7 @@ function renderTasks() {
         const label = document.createElement("span");
         label.className = "approval-result";
         label.dataset.approval = t.approval;
-        label.textContent = "대표 " + t.approval + (t.approvalAt ? " · " + hhmm(toDate(t.approvalAt)) : "");
+        label.textContent = "대표 " + t.approval + (t.approvalAt ? " · " + hhmm(toDate(t.approvalAt)) : "") + (t.approval === "반려" ? " · 사유: " + (t.approvalNote || "사유 없음") : "");
         approval.append(label);
       }
       body.append(approval);
@@ -830,17 +830,30 @@ function renderTasks() {
 
 async function decideTask(t, decision) {
   if (!["승인", "반려"].includes(decision)) return;
+  let note = "";
+  if (decision === "반려") {
+    const entered = window.prompt("반려 사유를 적어 주세요. 비워 두면 ‘사유 없음’으로 남습니다.", "");
+    if (entered === null) return;
+    note = entered.trim().slice(0, 300) || "사유 없음";
+  }
+  const title = t.title || "할 일";
+  const resultText = "[대표 결재] ‘" + title + "’ " + decision + "했습니다." + (decision === "반려" ? " 사유: " + note : "");
   try {
     await updateDoc(doc(db, "tasks", t.id), {
       approval: decision,
       approvalBy: "대표",
       approvalAt: Timestamp.now(),
-      approvalNote: "",
+      approvalNote: note,
       updatedAt: Timestamp.now()
     });
     await addDoc(collection(db, "messages"), {
       author: "대표",
-      text: "[대표 결재] ‘" + (t.title || "할 일") + "’ " + decision + "했습니다.",
+      text: resultText,
+      createdAt: Timestamp.now()
+    });
+    await addDoc(collection(db, "work_logs"), {
+      author: "대표",
+      text: resultText,
       createdAt: Timestamp.now()
     });
     toast(decision + "했습니다.");
