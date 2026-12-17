@@ -353,7 +353,7 @@ function renderSummary() {
     parts.push("사무실을 열고 있습니다");
   }
   parts.push(tasks.length ? "맡긴 일 " + tasks.length + "건 중 " + doing + "건 진행" : "오늘 맡긴 일 없음");
-  if (messages.length) parts.push("마지막 대화 " + hhmm(toDate(messages[messages.length - 1].createdAt)));
+  if (messages.length) parts.push("마지막 기록 " + hhmm(toDate(messages[messages.length - 1].createdAt)));
 
   officeLine.textContent = "";
   parts.forEach((p, i) => {
@@ -375,7 +375,7 @@ function renderRecent() {
   if (!messages.length) {
     const li = document.createElement("li");
     li.className = "empty";
-    li.textContent = "아직 대화가 없습니다. 채팅방에서 첫마디를 남겨 보세요.";
+    li.textContent = "아직 기록이 없습니다. 기록판에서 첫 기록을 남겨 보세요.";
     recentChat.appendChild(li);
     return;
   }
@@ -396,7 +396,7 @@ function renderRecent() {
   });
 }
 
-/* ── 채팅 ───────────────────────────────────────────── */
+/* ── 업무기록판 ─────────────────────────────────────── */
 function isNearBottom() {
   return chatLog.scrollHeight - chatLog.scrollTop - chatLog.clientHeight < 120;
 }
@@ -410,7 +410,7 @@ function renderChat(nearBottom) {
   if (!messages.length) {
     const li = document.createElement("li");
     li.className = "empty";
-    li.textContent = "아직 대화가 없습니다. 아래에서 첫마디를 남겨 보세요.";
+    li.textContent = "아직 기록이 없습니다. 아래에서 첫 기록을 남겨 보세요.";
     chatLog.appendChild(li);
     chatReady = true;
     return;
@@ -466,7 +466,7 @@ chatForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = chatInput.value.trim();
   if (!text) return;
-  if (text.length > 500) { toast("500자까지 보낼 수 있습니다."); return; }
+  if (text.length > 500) { toast("500자까지 남길 수 있습니다."); return; }
   sendBtn.disabled = true;
   try {
     const ref = await addDoc(collection(db, "messages"), {
@@ -478,7 +478,7 @@ chatForm.addEventListener("submit", async (e) => {
     requestAnimationFrame(scrollChatToBottom);
   } catch (err) {
     console.error(err);
-    toast("메시지를 보내지 못했습니다. 연결을 확인해 주세요.");
+    toast("기록을 남기지 못했습니다. 연결을 확인해 주세요.");
   } finally {
     sendBtn.disabled = false;
     chatInput.focus();
