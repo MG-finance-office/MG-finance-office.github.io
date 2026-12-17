@@ -146,14 +146,18 @@ input,select{font:inherit;color:inherit}
 .tabs::-webkit-scrollbar{display:none}
 .tab{
   position:relative;flex:none;
-  height:48px;padding:0 9px;
-  font-size:13.5px;font-weight:600;color:var(--muted);
+  height:48px;padding:0 6px;
+  font-size:12.5px;font-weight:600;color:var(--muted);
   border-bottom:2px solid transparent;
   display:inline-flex;align-items:center;gap:5px;
   white-space:nowrap;
   transition:color .15s ease;
 }
 .tab.is-on{color:var(--blue);border-bottom-color:var(--blue)}
+/* 탭이 다섯 개라 좁은 화면에서는 글자를 조금 줄여 한 줄에 모두 들어가게 합니다 */
+@media (min-width:760px){
+  .tab{padding:0 11px;font-size:13.5px}
+}
 .tab-dot{width:6px;height:6px;border-radius:50%;background:var(--emerald)}
 .tab-dot[hidden]{display:none}
 
