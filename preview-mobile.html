@@ -10,11 +10,13 @@
 </style>
 </head>
 <body>
-<iframe id="f" src="./index.html?pv=1" title="모바일 미리보기"></iframe>
+<iframe id="f" title="모바일 미리보기"></iframe>
 <script>
-  document.getElementById("f").addEventListener("load", function () {
+  var f = document.getElementById("f");
+  f.addEventListener("load", function () {
     try { this.contentWindow.scrollTo(0, 0); } catch (e) {}
   });
+  f.src = "./index.html?pv=" + Date.now();
 </script>
 </body>
 </html>
