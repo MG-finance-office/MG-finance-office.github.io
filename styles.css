@@ -129,6 +129,7 @@ input,select{font:inherit;color:inherit}
   margin-top:3px;color:#fff;
 }
 .band-line .dim{color:rgba(255,255,255,.66);font-weight:500}
+.band-line .part{white-space:nowrap}
 
 /* ───────── 탭 ───────── */
 .tabs{

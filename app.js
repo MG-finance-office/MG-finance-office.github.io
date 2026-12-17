@@ -363,7 +363,10 @@ function renderSummary() {
       sep.textContent = " · ";
       officeLine.appendChild(sep);
     }
-    officeLine.appendChild(document.createTextNode(p));
+    const seg = document.createElement("span");
+    seg.className = "part";
+    seg.textContent = p;
+    officeLine.appendChild(seg);
   });
 }
 
