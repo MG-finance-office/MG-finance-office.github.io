@@ -46,7 +46,7 @@ const loginForm = $("#loginForm"), pwInput = $("#pw"), gateError = $("#gateError
 const liveEl = $("#live"), liveText = $("#liveText");
 const bandDate = $("#bandDate"), officeLine = $("#officeLine");
 const memberList = $("#memberList"), chatLog = $("#chatLog"), taskList = $("#taskList"), recentChat = $("#recentChat");
-const chatForm = $("#chatForm"), chatInput = $("#chatInput"), sendBtn = $("#sendBtn"), chatDot = $("#chatDot");
+const chatForm = $("#chatForm"), chatInput = $("#chatInput"), sendBtn = $("#sendBtn"), chatBadge = $("#chatBadge");
 const logForm = $("#logForm"), logInput = $("#logInput"), logSendBtn = $("#logSendBtn");
 const logList = $("#logList"), logNotice = $("#logNotice"), logHint = $("#logHint");
 const taskForm = $("#taskForm"), taskTitle = $("#taskTitle");
@@ -64,6 +64,9 @@ let chatReady = false;
 let logBlocked = false;
 let myLastDocId = null;
 let lastSeenMessageId = null;
+let readStateLoaded = false;
+let unreadDividerId = null;
+let markingChatRead = false;
 
 /* ── 유틸 ───────────────────────────────────────────── */
 function hhmm(date) {
@@ -176,9 +179,14 @@ function applyPanel(name, scroll = true) {
   });
   Object.entries(panels).forEach(([k, el]) => { el.hidden = k !== name; });
   if (name === "chat") {
-    chatDot.hidden = true;
-    if (messages.length) lastSeenMessageId = messages[messages.length - 1].id;
-    if (chatReady) requestAnimationFrame(scrollChatToBottom);
+    const unread = unreadMessages();
+    if (unread.length && !unreadDividerId) unreadDividerId = unread[0].id;
+    renderChat(false);
+    updateChatBadge();
+    if (chatReady) requestAnimationFrame(scrollChatToUnread);
+    markChatRead();
+  } else {
+    unreadDividerId = null;
   }
   if (scroll) {
     try { history.replaceState(null, "", "#" + name); } catch (_) {}
@@ -197,6 +205,7 @@ function boot() {
   const app = initializeApp(firebaseConfig);
   db = getFirestore(app);
   watchMembers();
+  watchReadState();
   watchMessages();
   watchWorkLogs();
   watchTasks();
@@ -237,6 +246,62 @@ async function seedMembers() {
   }
 }
 
+function unreadMessages() {
+  if (!readStateLoaded || !messages.length) return [];
+  let start = 0;
+  if (lastSeenMessageId) {
+    const idx = messages.findIndex(m => m.id === lastSeenMessageId);
+    start = idx >= 0 ? idx + 1 : 0;
+  }
+  return messages.slice(start).filter(m => m.author !== SELF_AUTHOR);
+}
+
+function updateChatBadge() {
+  const count = activePanel === "chat" ? 0 : unreadMessages().length;
+  chatBadge.hidden = count === 0;
+  chatBadge.textContent = count > 99 ? "99+" : String(count);
+  chatBadge.setAttribute("aria-label", "안 읽은 글 " + count + "개");
+}
+
+async function markChatRead(force = false) {
+  if (!db || !readStateLoaded || !messages.length || markingChatRead) return;
+  const last = messages[messages.length - 1];
+  if (!force && lastSeenMessageId === last.id) { updateChatBadge(); return; }
+  markingChatRead = true;
+  const previous = lastSeenMessageId;
+  lastSeenMessageId = last.id;
+  updateChatBadge();
+  try {
+    const now = Timestamp.now();
+    await setDoc(doc(db, "read_state", "myeonggwan"), {
+      member: "myeonggwan", lastReadId: last.id, lastReadAt: now, updatedAt: now
+    });
+  } catch (err) {
+    console.error(err);
+    lastSeenMessageId = previous;
+    updateChatBadge();
+  } finally {
+    markingChatRead = false;
+  }
+}
+
+function watchReadState() {
+  onSnapshot(doc(db, "read_state", "myeonggwan"),
+    (snap) => {
+      const data = snap.exists() ? snap.data() : {};
+      lastSeenMessageId = data.lastReadId || null;
+      readStateLoaded = true;
+      if (!lastSeenMessageId && messages.length) {
+        lastSeenMessageId = messages[messages.length - 1].id;
+        markChatRead(true);
+      }
+      renderChat(false);
+      updateChatBadge();
+    },
+    (err) => { console.error(err); readStateLoaded = true; updateChatBadge(); }
+  );
+}
+
 function watchMessages() {
   const q = query(collection(db, "messages"), orderBy("createdAt", "asc"), limit(300));
   onSnapshot(q,
@@ -247,11 +312,12 @@ function watchMessages() {
       renderChat(nearBottom);
       renderRecent();
       renderSummary();
-      const last = messages[messages.length - 1];
-      if (last) {
-        if (activePanel === "chat") { lastSeenMessageId = last.id; chatDot.hidden = true; }
-        else if (last.id !== lastSeenMessageId && last.author !== SELF_AUTHOR) chatDot.hidden = false;
+      if (readStateLoaded && !lastSeenMessageId && messages.length) {
+        lastSeenMessageId = messages[messages.length - 1].id;
+        markChatRead(true);
       }
+      if (activePanel === "chat") markChatRead();
+      updateChatBadge();
     },
     (err) => { console.error(err); setLive("off", "연결 끊김"); }
   );
@@ -451,6 +517,11 @@ function isNearBottom() {
 function scrollChatToBottom() {
   chatLog.scrollTop = chatLog.scrollHeight;
 }
+function scrollChatToUnread() {
+  const divider = chatLog.querySelector(".unread-divider");
+  if (divider) chatLog.scrollTop = Math.max(0, divider.offsetTop - 12);
+  else scrollChatToBottom();
+}
 
 function renderChat(nearBottom) {
   const first = !chatReady;
@@ -464,6 +535,12 @@ function renderChat(nearBottom) {
     return;
   }
   messages.forEach((m, i) => {
+    if (unreadDividerId && m.id === unreadDividerId) {
+      const divider = document.createElement("li");
+      divider.className = "unread-divider";
+      divider.textContent = "여기서부터 새 글";
+      chatLog.appendChild(divider);
+    }
     const li = document.createElement("li");
     li.className = "msg";
     li.style.setProperty("--c", AUTHOR_COLOR[m.author] || "#64748B");
