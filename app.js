@@ -61,7 +61,6 @@ let tasks = [];
 let owner = "피클";
 let activePanel = "status";
 let chatReady = false;
-let logReady = false;
 let logBlocked = false;
 let myLastDocId = null;
 let lastSeenMessageId = null;
@@ -535,10 +534,9 @@ function renderWorkLog() {
     const li = document.createElement("li");
     li.className = "empty";
     li.textContent = logBlocked
-      ? "기록을 읽어 오지 못했습니다. 위 안내대로 규칙을 추가해 주세요."
+      ? "규칙을 추가하면 이곳에 업무 기록이 날짜별로 쌓입니다."
       : "아직 남긴 업무 기록이 없습니다. 아래에서 첫 기록을 남겨 보세요.";
     logList.appendChild(li);
-    logReady = true;
     return;
   }
 
@@ -588,8 +586,6 @@ function renderWorkLog() {
       logList.appendChild(li);
     });
   });
-
-  logReady = true;
 }
 
 logForm.addEventListener("submit", async (e) => {
