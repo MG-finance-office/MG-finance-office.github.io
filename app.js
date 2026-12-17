@@ -51,6 +51,9 @@ const logForm = $("#logForm"), logInput = $("#logInput"), logSendBtn = $("#logSe
 const logList = $("#logList"), logNotice = $("#logNotice"), logHint = $("#logHint");
 const taskForm = $("#taskForm"), taskTitle = $("#taskTitle");
 const toastEl = $("#toast");
+const rejectModal = $("#rejectModal"), rejectForm = $("#rejectForm");
+const rejectReason = $("#rejectReason"), rejectCount = $("#rejectCount");
+const rejectCancel = $("#rejectCancel"), rejectSubmit = $("#rejectSubmit");
 
 /* ── 상태 ───────────────────────────────────────────── */
 let db = null;
@@ -67,6 +70,8 @@ let lastSeenMessageId = null;
 let readStateLoaded = false;
 let unreadDividerId = null;
 let markingChatRead = false;
+let rejectResolver = null;
+let rejectReturnFocus = null;
 
 /* ── 유틸 ───────────────────────────────────────────── */
 function hhmm(date) {
@@ -828,13 +833,70 @@ function renderTasks() {
   });
 }
 
+function syncRejectViewport() {
+  if (rejectModal.hidden || !window.visualViewport) return;
+  const vv = window.visualViewport;
+  rejectModal.style.height = vv.height + "px";
+  rejectModal.style.top = vv.offsetTop + "px";
+}
+
+function closeRejectModal(value) {
+  if (!rejectResolver) return;
+  const resolve = rejectResolver;
+  rejectResolver = null;
+  rejectModal.hidden = true;
+  rejectModal.style.height = "";
+  rejectModal.style.top = "";
+  document.body.classList.remove("modal-open");
+  rejectSubmit.disabled = false;
+  if (rejectReturnFocus && typeof rejectReturnFocus.focus === "function") rejectReturnFocus.focus();
+  rejectReturnFocus = null;
+  resolve(value);
+}
+
+function openRejectModal() {
+  if (rejectResolver) return Promise.resolve(null);
+  rejectReturnFocus = document.activeElement;
+  rejectReason.value = "";
+  rejectCount.textContent = "0/200";
+  rejectSubmit.disabled = false;
+  rejectModal.hidden = false;
+  document.body.classList.add("modal-open");
+  syncRejectViewport();
+  requestAnimationFrame(() => {
+    syncRejectViewport();
+    rejectReason.focus({ preventScroll: true });
+  });
+  return new Promise(resolve => { rejectResolver = resolve; });
+}
+
+rejectReason.addEventListener("input", () => {
+  rejectCount.textContent = rejectReason.value.length + "/200";
+});
+rejectCancel.addEventListener("click", () => closeRejectModal(null));
+rejectModal.addEventListener("click", (e) => {
+  if (e.target === rejectModal) closeRejectModal(null);
+});
+rejectForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  rejectSubmit.disabled = true;
+  closeRejectModal(rejectReason.value);
+});
+document.addEventListener("keydown", (e) => {
+  if (!rejectModal.hidden && e.key === "Escape") closeRejectModal(null);
+});
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", syncRejectViewport);
+  window.visualViewport.addEventListener("scroll", syncRejectViewport);
+}
+
 async function decideTask(t, decision) {
   if (!["승인", "반려"].includes(decision)) return;
   let note = "";
   if (decision === "반려") {
-    const entered = window.prompt("반려 사유를 적어 주세요. 비워 두면 ‘사유 없음’으로 남습니다.", "");
+    const entered = await openRejectModal();
     if (entered === null) return;
-    note = entered.trim().slice(0, 300) || "사유 없음";
+    note = entered.trim().slice(0, 200) || "사유 없음";
   }
   const title = t.title || "할 일";
   const resultText = "[대표 결재] ‘" + title + "’ " + decision + "했습니다." + (decision === "반려" ? " 사유: " + note : "");
