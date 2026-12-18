@@ -29,10 +29,10 @@ const AUTHOR_LABEL = { "대표": "대표(명관)", "피코": "피코", "피클":
 const MEMBER_DISPLAY_NAME = { pickle: "피코", muse: "무무" };
 const OWNER_DISPLAY_NAME = { "피클": "피코", "뮤즈": "무무" };
 /* 아바타는 GitHub Pages 정적 파일(img/)에서 불러옵니다(Firestore 읽기 0건). */
-const AVATAR_BY_MEMBER = { myeonggwan: "img/ceo.png", pickle: "img/pico.svg", muse: "img/mumu.png" };
+const AVATAR_BY_MEMBER = { myeonggwan: "img/ceo.png", pickle: "img/pico.png", muse: "img/mumu.png" };
 const AVATAR_BY_AUTHOR = {
   "대표": "img/ceo.png",
-  "피클": "img/pico.svg", "피코": "img/pico.svg",
+  "피클": "img/pico.png", "피코": "img/pico.png",
   "뮤즈": "img/mumu.png", "무무": "img/mumu.png"
 };
 const MEMBER_STATES = ["작업 중", "대기", "자리 비움", "퇴근"];
