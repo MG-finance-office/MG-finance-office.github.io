@@ -154,7 +154,7 @@ input,select,textarea{font:inherit;color:inherit}
   transition:color .15s ease;
 }
 .tab.is-on{color:var(--blue);border-bottom-color:var(--blue)}
-/* 탭 4개 — 좁은 화면에서도 한 줄에 들어가도록 여백을 조절 */
+/* 탭 3개 — 좁은 화면에서도 한 줄에 들어가도록 여백을 조절 */
 @media (min-width:760px){
   .tab{padding:0 11px;font-size:13.5px;gap:5px}
 }
@@ -342,20 +342,6 @@ input,select,textarea{font:inherit;color:inherit}
 @media (min-width:760px){
   .composer{margin:0 -24px;width:calc(100% + 48px);max-width:calc(100% + 48px);padding:10px 24px 14px}
 }
-.chip{
-  flex:none;display:inline-flex;align-items:center;gap:6px;
-  height:32px;padding:0 11px;border-radius:8px;
-  border:1px solid var(--line);
-  font-size:12.5px;font-weight:600;color:var(--ink-2);
-  background:var(--paper);
-  position:relative;
-}
-.chip::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
-.chip i{width:6px;height:6px;border-radius:50%;background:var(--c,var(--muted));flex:none}
-.chip[data-owner="대표"]{--c:var(--blue)}
-.chip[data-owner="피클"]{--c:var(--emerald)}
-.chip[data-owner="뮤즈"]{--c:var(--violet)}
-.chip.is-on{border-color:var(--c,var(--blue));color:var(--ink);background:#F3F6FE;background:color-mix(in srgb,var(--c,#1D4ED8) 7%,#fff)}
 .composer-row{display:flex;gap:8px;min-width:0;max-width:100%}
 .composer-input{
   flex:1 1 0%;min-width:0;width:100%;max-width:100%;
@@ -372,49 +358,6 @@ input,select,textarea{font:inherit;color:inherit}
 }
 .send:active{background:#1A45C0}
 .send[disabled]{opacity:.5}
-
-/* ───── 할 일 ───── */
-.newtask{margin-top:14px;background:var(--ground);border:1px solid var(--line-soft);border-radius:10px;padding:12px;display:grid;gap:10px;min-width:0;max-width:100%;box-sizing:border-box}
-.newtask .field-input{height:44px;background:var(--paper);font-size:15px;box-sizing:border-box}
-.newtask-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%}
-.owner{display:flex;gap:6px;min-width:0;flex-wrap:wrap}
-.chip--sm{height:32px;padding:0 10px;font-size:12.5px}
-.btn-small{
-  margin-left:auto;height:40px;padding:0 16px;border-radius:8px;
-  background:var(--blue);color:#fff;font-size:13.5px;font-weight:600;
-  flex:0 0 auto;max-width:100%;white-space:nowrap;box-sizing:border-box;
-}
-.btn-small:active{background:#1A45C0}
-
-.tasks{margin-top:6px}
-.task{
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;
-  padding:14px 0;border-bottom:1px solid var(--line-soft);
-}
-.task:last-child{border-bottom:0}
-.task-state{
-  height:30px;padding:0 10px;border-radius:15px;
-  font-size:12px;font-weight:600;
-  border:1px solid var(--line);color:var(--muted);background:var(--paper);
-  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
-  position:relative;
-}
-.task-state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.task-state::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
-.task-state[data-state="대기"]{color:#8A6D1F;border-color:#EDE2C4;background:#FDF9EE}
-.task-state[data-state="진행 중"]{color:var(--blue);border-color:#C9D8FA;background:#F3F6FE}
-.task-state[data-state="완료"]{color:var(--emerald);border-color:#BFE8D8;background:#F1FAF6}
-.task-body{min-width:0}
-.task-title{font-size:14.5px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere}
-.task-meta{font-size:11.5px;color:var(--muted);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap}
-.task-meta .dot{color:#CBD5E1}
-.task[data-state="완료"] .task-title{color:var(--muted);text-decoration:line-through;text-decoration-color:#CBD5E1}
-.task-del{
-  width:32px;height:32px;border-radius:8px;color:#94A3B8;font-size:17px;line-height:1;
-  display:grid;place-items:center;position:relative;
-}
-.task-del::after{content:"";position:absolute;inset:-6px}
-.task-del:active{background:var(--ground);color:var(--danger)}
 
 /* ───── 자산 ───── */
 .assets{margin-top:4px}
@@ -445,42 +388,6 @@ input,select,textarea{font:inherit;color:inherit}
 .load-more:disabled{opacity:.6}
 .load-more:active{background:var(--line-soft)}
 
-/* ───── 할 일 도구줄 ───── */
-.due-field{
-  display:inline-flex;align-items:center;gap:5px;
-  height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;
-  background:var(--paper);font-size:12px;font-weight:600;color:var(--muted);
-  min-width:0;
-}
-.due-input{
-  border:0;background:transparent;padding:0;height:30px;width:118px;min-width:0;
-  font-size:12.5px;color:var(--ink-2);
-}
-.due-input:focus{outline:none}
-.task-tools{
-  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
-  margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);
-  min-width:0;max-width:100%;
-}
-.task-filter .chip[data-owner="전체"]{--c:var(--muted)}
-.task-sort{
-  margin-left:auto;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;
-  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);
-  appearance:none;-webkit-appearance:none;
-  background-image:linear-gradient(45deg,transparent 50%,#94A3B8 50%),linear-gradient(135deg,#94A3B8 50%,transparent 50%);
-  background-position:calc(100% - 13px) 11px,calc(100% - 9px) 11px;
-  background-size:4px 4px,4px 4px;
-  background-repeat:no-repeat;
-  padding-right:24px;
-}
-.done-toggle{
-  height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);
-  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);
-  white-space:nowrap;
-}
-.done-toggle[hidden]{display:none}
-.done-toggle[aria-pressed="true"]{border-color:var(--blue);color:var(--blue);background:#F3F6FE}
-
 /* ───── 운영 중인 도구·루틴 요약 ───── */
 .ops{margin-top:24px}
 .ops .sec-head--sub{margin-top:0}
@@ -498,13 +405,28 @@ input,select,textarea{font:inherit;color:inherit}
 .op-desc{font-size:12.5px;color:var(--ink-2);line-height:1.55;margin-top:4px}
 .op-card .foot{margin-top:0}
 
-/* ───── 결재 대기 강조 ───── */
-.task.is-approval{
-  margin:8px 0;padding:12px;
-  background:#FFF8F1;border:1px solid #FED7AA;border-left:4px solid #EA580C;border-radius:10px;
+/* ───── 결재 대기 카드 (전체 현황 맨 위, 대기 건이 있을 때만) ───── */
+.approval-card{
+  margin-bottom:20px;padding:14px 16px;
+  background:#FFF8F1;border:1px solid #FED7AA;border-left:4px solid #EA580C;border-radius:12px;
 }
-.task.is-approval .approval-label{background:#EA580C;border-color:#EA580C;color:#fff}
-.task.is-approval .approval-label::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:5px;vertical-align:1px}
+.approval-card[hidden]{display:none}
+.approval-card-head{display:flex;align-items:baseline;gap:8px;padding-bottom:9px;border-bottom:1px solid #FDE3C8}
+.approval-card-head .sec-title{font-size:14.5px}
+.approval-card-head .sec-title::before{background:#EA580C}
+.approval-card-count{margin-left:auto;font-size:12px;font-weight:700;color:#9A3412}
+.approval-list{display:grid}
+.approval-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px 12px;flex-wrap:wrap;
+  padding:12px 0;border-bottom:1px solid #FDE3C8;
+}
+.approval-item:last-child{border-bottom:0;padding-bottom:2px}
+.approval-item-body{min-width:0;flex:1 1 150px}
+.approval-item-title{font-size:14.5px;font-weight:700;letter-spacing:-0.01em;overflow-wrap:anywhere}
+.approval-item-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:2px}
+.approval-item-owner{font-weight:600;color:#9A3412}
+.approval-item-meta .dot{color:#E7B98E}
+.approval-item-actions{display:flex;gap:8px;flex:none;margin-left:auto}
 .task-due{font-weight:600;color:var(--ink-2)}
 .task-due.is-today{color:#B45309}
 .task-due.is-overdue{color:var(--danger)}
@@ -526,14 +448,11 @@ input,select,textarea{font:inherit;color:inherit}
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
 }
 
-.task-approval{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
-.approval-label{font-size:12px;font-weight:700;color:#9A3412;background:#FFF7ED;border:1px solid #FED7AA;border-radius:999px;padding:5px 9px}
-.approval-btn{min-height:44px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:700}
+.approval-btn{min-height:44px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:700;white-space:nowrap}
 .approval-btn--approve{background:var(--blue);color:#fff}
+.approval-btn--approve:active{background:#1A45C0}
 .approval-btn--reject{background:var(--paper);color:var(--ink-2);border:1px solid var(--line)}
-.approval-result{font-size:12px;font-weight:700;border-radius:999px;padding:5px 9px;border:1px solid var(--line);color:var(--muted);background:var(--ground)}
-.approval-result[data-approval="승인"]{color:var(--emerald);border-color:#BFE8D8;background:#F1FAF6}
-.approval-result[data-approval="반려"]{color:var(--danger);border-color:#FECACA;background:#FEF2F2}
+.approval-btn--reject:active{background:var(--ground)}
 
 
 /* ───── 반려 사유 모달 ───── */
@@ -555,7 +474,6 @@ input,select,textarea{font:inherit;color:inherit}
 body.modal-open{overflow:hidden}
 
 @media (max-width:480px){
-  .task{padding:12px 0;gap:8px}
-  .task .approval-label{font-size:11.5px;padding:4px 8px}
-  .task .approval-btn{padding:0 11px;font-size:13px}
+  .approval-card{padding:12px 14px}
+  .approval-item .approval-btn{padding:0 12px;font-size:13px}
 }

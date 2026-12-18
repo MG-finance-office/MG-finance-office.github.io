@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D4ED8'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='12' font-weight='700' fill='white' text-anchor='middle'%3EMG%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=32">
+<link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
 
@@ -53,7 +53,6 @@
     <button class="tab is-on" id="tab-status" role="tab" type="button" data-panel="status" aria-selected="true" aria-controls="panel-status">전체 현황</button>
     <button class="tab" id="tab-chat" role="tab" type="button" data-panel="chat" aria-selected="false" aria-controls="panel-chat">팀 채팅방<span class="tab-badge" id="chatBadge" hidden aria-label="안 읽은 글"></span></button>
     <button class="tab" id="tab-log" role="tab" type="button" data-panel="log" aria-selected="false" aria-controls="panel-log">업무 기록판</button>
-    <button class="tab" id="tab-tasks" role="tab" type="button" data-panel="tasks" aria-selected="false" aria-controls="panel-tasks">오늘 맡긴 일<span class="tab-badge" id="approvalBadge" hidden aria-label="결재 대기"></span></button>
   </nav>
 
   <main class="page">
@@ -61,6 +60,15 @@
     <!-- 1. 전체 현황 -->
     <section class="panel is-on" id="panel-status" role="tabpanel" aria-labelledby="tab-status">
       <div class="sheet">
+        <!-- 결재 대기 건이 있을 때만 보이는 카드 -->
+        <section class="approval-card" id="approvalCard" aria-labelledby="approvalTitle" hidden>
+          <div class="approval-card-head">
+            <h2 class="sec-title" id="approvalTitle">결재 대기</h2>
+            <span class="approval-card-count"><span id="approvalCount">0</span>건</span>
+          </div>
+          <ul class="approval-list" id="approvalList"></ul>
+        </section>
+
         <div class="cols">
 
           <div class="col">
@@ -175,48 +183,6 @@
       </div>
     </section>
 
-    <!-- 4. 오늘 맡긴 일 -->
-    <section class="panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden>
-      <div class="sheet">
-        <div class="sec-head">
-          <h2 class="sec-title">오늘 맡긴 일</h2>
-          <span class="sec-note"><span id="taskCount">0</span>건 · 상태를 눌러 다음 단계로</span>
-        </div>
-
-        <form class="newtask" id="taskForm">
-          <input class="field-input" id="taskTitle" type="text" placeholder="무엇을 맡길까요?" aria-label="할 일 제목" required maxlength="120" autocomplete="off">
-          <div class="newtask-row">
-            <div class="owner" id="ownerChips" role="group" aria-label="담당자">
-              <button class="chip chip--sm is-on" type="button" data-owner="피클" aria-pressed="true"><i style="--c:var(--emerald)"></i>피클</button>
-              <button class="chip chip--sm" type="button" data-owner="뮤즈" aria-pressed="false"><i style="--c:var(--violet)"></i>뮤즈</button>
-              <button class="chip chip--sm" type="button" data-owner="대표" aria-pressed="false"><i style="--c:var(--blue)"></i>대표</button>
-            </div>
-            <label class="due-field" for="taskDue"><span>기한</span><input class="due-input" id="taskDue" type="date" aria-label="기한 (선택)"></label>
-            <button class="btn-small" type="submit">추가</button>
-          </div>
-        </form>
-
-        <div class="task-tools">
-          <div class="owner task-filter" id="taskOwnerFilter" role="group" aria-label="담당 필터">
-            <button class="chip chip--sm is-on" type="button" data-owner="전체" aria-pressed="true">전체</button>
-            <button class="chip chip--sm" type="button" data-owner="피클" aria-pressed="false"><i style="--c:var(--emerald)"></i>피클</button>
-            <button class="chip chip--sm" type="button" data-owner="뮤즈" aria-pressed="false"><i style="--c:var(--violet)"></i>뮤즈</button>
-            <button class="chip chip--sm" type="button" data-owner="대표" aria-pressed="false"><i style="--c:var(--blue)"></i>대표</button>
-          </div>
-          <select class="task-sort" id="taskSort" aria-label="정렬">
-            <option value="priority">결재 대기 우선</option>
-            <option value="state">상태별</option>
-            <option value="newest">최신순</option>
-          </select>
-          <button class="done-toggle" id="doneToggle" type="button" aria-pressed="false" hidden>완료 항목 보기</button>
-        </div>
-
-        <ul class="tasks" id="taskList">
-          <li class="empty">아직 맡긴 일이 없습니다. 위에서 첫 일을 추가하세요.</li>
-        </ul>
-      </div>
-    </section>
-
   </main>
 </div>
 
@@ -237,6 +203,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="app.js?v=32"></script>
+<script type="module" src="app.js?v=33"></script>
 </body>
 </html>

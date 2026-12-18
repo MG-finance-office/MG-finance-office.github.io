@@ -26,12 +26,11 @@ const MEMBER_ORDER = ["myeonggwan", "pickle", "muse"];
 const MEMBER_COLOR = { myeonggwan: "#1D4ED8", pickle: "#059669", muse: "#7C3AED" };
 const AUTHOR_COLOR = { "대표": "#1D4ED8", "피클": "#059669", "뮤즈": "#7C3AED" };
 const AUTHOR_LABEL = { "대표": "대표(명관)", "피클": "피클(비서)", "뮤즈": "뮤즈(제작)" };
-const STATES = ["대기", "진행 중", "완료"];
 const MEMBER_STATES = ["작업 중", "대기", "자리 비움", "퇴근"];
 const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
 const MSG_PAGE = 30;
 const LOG_PAGE = 20;
-const TASK_LIMIT = 50;
+const TASK_LIMIT = 20;
 
 const LOG_NOTICE_MAIN = "Firestore 규칙에 work_logs를 추가하면 기록이 저장됩니다.";
 const LOG_NOTICE_SUB = "Firebase 콘솔 → Firestore Database → 규칙에 work_logs 한 줄을 넣고 게시한 뒤, 이 화면을 새로 고치면 바로 쓸 수 있습니다.";
@@ -48,13 +47,12 @@ const gate = $("#gate"), office = $("#office");
 const loginForm = $("#loginForm"), pwInput = $("#pw"), gateError = $("#gateError"), gateBtn = $("#gateBtn");
 const liveEl = $("#live"), liveText = $("#liveText");
 const bandDate = $("#bandDate"), officeLine = $("#officeLine");
-const memberList = $("#memberList"), chatLog = $("#chatLog"), taskList = $("#taskList"), recentChat = $("#recentChat");
+const memberList = $("#memberList"), chatLog = $("#chatLog"), recentChat = $("#recentChat");
+const approvalCard = $("#approvalCard"), approvalList = $("#approvalList"), approvalCount = $("#approvalCount");
 const chatForm = $("#chatForm"), chatInput = $("#chatInput"), sendBtn = $("#sendBtn"), chatBadge = $("#chatBadge");
 const chatMore = $("#chatMore"), logMore = $("#logMore");
 const logForm = $("#logForm"), logInput = $("#logInput"), logSendBtn = $("#logSendBtn");
 const logList = $("#logList"), logNotice = $("#logNotice"), logHint = $("#logHint");
-const taskForm = $("#taskForm"), taskTitle = $("#taskTitle"), taskDue = $("#taskDue");
-const taskSortEl = $("#taskSort"), doneToggle = $("#doneToggle"), taskOwnerFilter = $("#taskOwnerFilter");
 const toastEl = $("#toast");
 const rejectModal = $("#rejectModal"), rejectForm = $("#rejectForm");
 const rejectReason = $("#rejectReason"), rejectCount = $("#rejectCount");
@@ -70,7 +68,6 @@ let workLogs = [];
 let liveLogs = [];
 let olderLogs = [];
 let tasks = [];
-let owner = "피클";
 let activePanel = "status";
 let chatReady = false;
 let logBlocked = false;
@@ -89,9 +86,6 @@ let logsInitialized = false;
 let logsHasMore = false;
 let logsOldestSnap = null;
 let logsLoading = false;
-let taskSort = "priority";
-let taskOwner = "전체";
-let showDoneTasks = false;
 
 /* ── 유틸 ───────────────────────────────────────────── */
 function hhmm(date) {
@@ -182,8 +176,7 @@ $("#lockBtn").addEventListener("click", () => {
 const tabs = Array.from(document.querySelectorAll(".tab"));
 const tabsEl = $("#tabs");
 const panels = {
-  status: $("#panel-status"), chat: $("#panel-chat"), log: $("#panel-log"),
-  tasks: $("#panel-tasks")
+  status: $("#panel-status"), chat: $("#panel-chat"), log: $("#panel-log")
 };
 
 function revealTab(tab) {
@@ -514,7 +507,7 @@ function watchTasks() {
     (snap) => {
       setLive("on", "실시간 연결");
       tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderTasks();
+      renderApprovalCard();
       renderSummary();
     },
     (err) => { console.error(err); setLive("off", "연결 끊김"); }
@@ -616,12 +609,6 @@ function renderSummary() {
   $("#cTotal").textContent = tasks.length;
   $("#cDoing").textContent = doing;
   $("#cDone").textContent = done;
-  $("#taskCount").textContent = tasks.length;
-  const approvalWaiting = tasks.filter(t => t.approval === "대기").length;
-  const approvalBadge = $("#approvalBadge");
-  approvalBadge.hidden = approvalWaiting === 0;
-  approvalBadge.textContent = approvalWaiting > 99 ? "99+" : String(approvalWaiting);
-  approvalBadge.setAttribute("aria-label", "결재 대기 " + approvalWaiting + "건");
   $("#todayNote").textContent = new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
 
   const working = members.filter(m => m.status === "작업 중").map(m => m.name).filter(Boolean);
@@ -911,20 +898,11 @@ logForm.addEventListener("submit", async (e) => {
   }
 });
 
-/* ── 할 일 ───────────────────────────────────────────── */
-function taskStateRank(t) {
-  const s = t.state || "대기";
-  return s === "진행 중" ? 0 : s === "대기" ? 1 : 2;
+/* ── 결재 대기 ───────────────────────────────────────── */
+function isApprovalPending(t) {
+  return t.approval === "대기" || t.approvalStatus === "pending";
 }
-function taskSortCompare(a, b) {
-  const ca = toDate(a.createdAt).getTime();
-  const cb = toDate(b.createdAt).getTime();
-  if (taskSort === "newest") return cb - ca;
-  if (taskSort === "state") return (taskStateRank(a) - taskStateRank(b)) || (cb - ca);
-  const pa = a.approval === "대기" ? 0 : 1;
-  const pb = b.approval === "대기" ? 0 : 1;
-  return (pa - pb) || (taskStateRank(a) - taskStateRank(b)) || (cb - ca);
-}
+
 function taskDueInfo(t) {
   if (!t.dueDate) return null;
   const due = toDate(t.dueDate);
@@ -941,118 +919,67 @@ function taskDueInfo(t) {
   return { text: "기한 " + dateText + " · D-" + diff, cls: "" };
 }
 
-function renderTasks() {
-  taskList.textContent = "";
-  const byOwner = taskOwner === "전체" ? tasks.slice() : tasks.filter(t => (t.owner || "미정") === taskOwner);
-  const doneCount = byOwner.filter(t => (t.state || "대기") === "완료").length;
-  const visible = byOwner
-    .filter(t => showDoneTasks || (t.state || "대기") !== "완료")
-    .sort(taskSortCompare);
-
-  doneToggle.hidden = doneCount === 0;
-  doneToggle.textContent = "완료 " + doneCount + "건 " + (showDoneTasks ? "숨기기" : "보기");
-  doneToggle.setAttribute("aria-pressed", showDoneTasks ? "true" : "false");
-
-  if (!tasks.length) {
-    const li = document.createElement("li");
-    li.className = "empty";
-    li.textContent = "아직 맡긴 일이 없습니다. 위에서 첫 일을 추가하세요.";
-    taskList.appendChild(li);
+/* 결재 대기 건이 있을 때만 전체 현황 맨 위에 카드를 띄웁니다. 0건이면 카드 자체를 숨깁니다. */
+function renderApprovalCard() {
+  const pending = tasks
+    .filter(isApprovalPending)
+    .sort((a, b) => toDate(a.createdAt).getTime() - toDate(b.createdAt).getTime());
+  approvalList.textContent = "";
+  approvalCount.textContent = pending.length;
+  if (!pending.length) {
+    approvalCard.hidden = true;
     return;
   }
-  if (!visible.length) {
-    const li = document.createElement("li");
-    li.className = "empty";
-    if (!showDoneTasks && doneCount > 0) {
-      li.textContent = "진행 중인 맡긴 일이 없습니다. 완료 항목 " + doneCount + "건은 숨겨져 있습니다.";
-    } else if (taskOwner !== "전체") {
-      li.textContent = "‘" + taskOwner + "’ 담당으로 맡긴 일이 없습니다.";
-    } else {
-      li.textContent = "조건에 맞는 맡긴 일이 없습니다.";
-    }
-    taskList.appendChild(li);
-    return;
-  }
-  visible.forEach(t => {
-    const li = document.createElement("li");
-    li.className = "task";
-    li.dataset.state = t.state || "대기";
-    if (t.approval === "대기") li.classList.add("is-approval");
 
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "task-state";
-    btn.dataset.state = t.state || "대기";
-    btn.textContent = t.state || "대기";
-    btn.setAttribute("aria-label", (t.title || "할 일") + " 상태 바꾸기");
-    btn.addEventListener("click", () => cycleTask(t));
+  pending.forEach(t => {
+    const li = document.createElement("li");
+    li.className = "approval-item";
 
     const body = document.createElement("div");
-    body.className = "task-body";
+    body.className = "approval-item-body";
+
     const title = document.createElement("p");
-    title.className = "task-title";
+    title.className = "approval-item-title";
     title.textContent = t.title || "";
+
     const meta = document.createElement("p");
-    meta.className = "task-meta";
+    meta.className = "approval-item-meta";
     const mOwner = document.createElement("span");
+    mOwner.className = "approval-item-owner";
     mOwner.textContent = "담당 " + (t.owner || "미정");
-    const d1 = document.createElement("span"); d1.className = "dot"; d1.textContent = "·";
-    const mTime = document.createElement("span");
-    mTime.textContent = hhmm(toDate(t.createdAt)) + " 등록";
-    meta.append(mOwner, d1, mTime);
+    meta.appendChild(mOwner);
     const due = taskDueInfo(t);
     if (due) {
-      const dDue = document.createElement("span"); dDue.className = "dot"; dDue.textContent = "·";
+      const dDue = document.createElement("span");
+      dDue.className = "dot";
+      dDue.textContent = "·";
       const mDue = document.createElement("span");
       mDue.className = "task-due" + (due.cls ? " " + due.cls : "");
       mDue.textContent = due.text;
       meta.append(dDue, mDue);
     }
-    if (t.state === "완료" && t.doneAt) {
-      const d2 = document.createElement("span"); d2.className = "dot"; d2.textContent = "·";
-      const mDone = document.createElement("span");
-      mDone.textContent = hhmm(toDate(t.doneAt)) + " 완료";
-      meta.append(d2, mDone);
-    }
     body.append(title, meta);
-    if (t.approval === "대기" || t.approval === "승인" || t.approval === "반려") {
-      const approval = document.createElement("div");
-      approval.className = "task-approval";
-      if (t.approval === "대기") {
-        const label = document.createElement("span");
-        label.className = "approval-label";
-        label.textContent = "대표 결재 대기";
-        const approve = document.createElement("button");
-        approve.type = "button";
-        approve.className = "approval-btn approval-btn--approve";
-        approve.textContent = "승인";
-        approve.addEventListener("click", () => decideTask(t, "승인"));
-        const reject = document.createElement("button");
-        reject.type = "button";
-        reject.className = "approval-btn approval-btn--reject";
-        reject.textContent = "반려";
-        reject.addEventListener("click", () => decideTask(t, "반려"));
-        approval.append(label, approve, reject);
-      } else {
-        const label = document.createElement("span");
-        label.className = "approval-result";
-        label.dataset.approval = t.approval;
-        label.textContent = "대표 " + t.approval + (t.approvalAt ? " · " + hhmm(toDate(t.approvalAt)) : "") + (t.approval === "반려" ? " · 사유: " + (t.approvalNote || "사유 없음") : "");
-        approval.append(label);
-      }
-      body.append(approval);
-    }
 
-    const del = document.createElement("button");
-    del.type = "button";
-    del.className = "task-del";
-    del.textContent = "×";
-    del.setAttribute("aria-label", "삭제");
-    del.addEventListener("click", () => removeTask(t));
+    const actions = document.createElement("div");
+    actions.className = "approval-item-actions";
+    const approve = document.createElement("button");
+    approve.type = "button";
+    approve.className = "approval-btn approval-btn--approve";
+    approve.textContent = "승인";
+    approve.setAttribute("aria-label", (t.title || "할 일") + " 승인");
+    approve.addEventListener("click", () => decideTask(t, "승인"));
+    const reject = document.createElement("button");
+    reject.type = "button";
+    reject.className = "approval-btn approval-btn--reject";
+    reject.textContent = "반려";
+    reject.setAttribute("aria-label", (t.title || "할 일") + " 반려");
+    reject.addEventListener("click", () => decideTask(t, "반려"));
+    actions.append(approve, reject);
 
-    li.append(btn, body, del);
-    taskList.appendChild(li);
+    li.append(body, actions);
+    approvalList.appendChild(li);
   });
+  approvalCard.hidden = false;
 }
 
 function syncRejectViewport() {
@@ -1123,13 +1050,15 @@ async function decideTask(t, decision) {
   const title = t.title || "할 일";
   const resultText = "[대표 결재] ‘" + title + "’ " + decision + "했습니다." + (decision === "반려" ? " 사유: " + note : "");
   try {
-    await updateDoc(doc(db, "tasks", t.id), {
+    const patch = {
       approval: decision,
       approvalBy: "대표",
       approvalAt: Timestamp.now(),
       approvalNote: note,
       updatedAt: Timestamp.now()
-    });
+    };
+    if (t.approvalStatus !== undefined) patch.approvalStatus = decision === "승인" ? "approved" : "rejected";
+    await updateDoc(doc(db, "tasks", t.id), patch);
     await addDoc(collection(db, "messages"), {
       author: "대표",
       text: resultText,
@@ -1147,84 +1076,6 @@ async function decideTask(t, decision) {
   }
 }
 
-async function cycleTask(t) {
-  const cur = STATES.indexOf(t.state || "대기");
-  const next = STATES[(cur + 1) % STATES.length];
-  const patch = { state: next, updatedAt: Timestamp.now() };
-  if (next === "완료") patch.doneAt = Timestamp.now();
-  try {
-    await updateDoc(doc(db, "tasks", t.id), patch);
-  } catch (err) {
-    console.error(err);
-    toast("상태를 바꾸지 못했습니다.");
-  }
-}
-
-async function removeTask(t) {
-  if (!window.confirm("‘" + (t.title || "할 일") + "’" + josa(t.title || "", "을", "를") + " 목록에서 지울까요?")) return;
-  try {
-    await deleteDoc(doc(db, "tasks", t.id));
-    toast("지웠습니다.");
-  } catch (err) {
-    console.error(err);
-    toast("지우지 못했습니다.");
-  }
-}
-
-document.querySelectorAll("#ownerChips .chip").forEach(c => {
-  c.addEventListener("click", () => {
-    owner = c.dataset.owner;
-    document.querySelectorAll("#ownerChips .chip").forEach(x => {
-      const on = x === c;
-      x.classList.toggle("is-on", on);
-      x.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-  });
-});
-
-taskOwnerFilter.querySelectorAll(".chip").forEach(c => {
-  c.addEventListener("click", () => {
-    taskOwner = c.dataset.owner;
-    taskOwnerFilter.querySelectorAll(".chip").forEach(x => {
-      const on = x === c;
-      x.classList.toggle("is-on", on);
-      x.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    renderTasks();
-  });
-});
-
-taskSortEl.addEventListener("change", () => {
-  taskSort = taskSortEl.value;
-  renderTasks();
-});
-
-doneToggle.addEventListener("click", () => {
-  showDoneTasks = !showDoneTasks;
-  renderTasks();
-});
-
-taskForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const title = taskTitle.value.trim();
-  if (!title) { taskTitle.focus(); return; }
-  const payload = { title, owner, state: "대기", createdAt: Timestamp.now() };
-  if (taskDue.value) {
-    const parts = taskDue.value.split("-").map(Number);
-    if (parts.length === 3 && parts.every(n => !isNaN(n))) {
-      payload.dueDate = Timestamp.fromDate(new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59, 999));
-    }
-  }
-  try {
-    await addDoc(collection(db, "tasks"), payload);
-    taskTitle.value = "";
-    taskDue.value = "";
-    toast("맡겼습니다.");
-  } catch (err) {
-    console.error(err);
-    toast("추가하지 못했습니다. 연결을 확인해 주세요.");
-  }
-});
 
 /* ── 시작 ───────────────────────────────────────────── */
 (function start() {
