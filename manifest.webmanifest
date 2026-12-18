@@ -8,6 +8,12 @@
   "theme_color": "#0F2E7A",
   "icons": [
     {
+      "src": "img/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
       "src": "img/pico.png",
       "sizes": "512x512",
       "type": "image/png",
