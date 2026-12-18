@@ -211,13 +211,16 @@ input,select,textarea{font:inherit;color:inherit}
 .member:last-child{border-bottom:0;padding-bottom:2px}
 .member-bar{width:3px;border-radius:2px;background:var(--c,var(--line));align-self:stretch;min-height:34px}
 .member-init{
-  width:34px;height:34px;border-radius:9px;
+  width:34px;height:34px;border-radius:50%;overflow:hidden;
   display:grid;place-items:center;
   font-size:12.5px;font-weight:700;
   color:var(--c,var(--muted));
   background:#F1F5F9;
   background:color-mix(in srgb, var(--c,#94A3B8) 10%, #fff);
 }
+/* 아바타(정적 img/ 파일) */
+.avatar{display:block;border-radius:50%;object-fit:cover;flex:none;background:#F1F5F9;box-shadow:0 0 0 1px rgba(15,23,42,.06)}
+.member-init .avatar{width:100%;height:100%}
 .member-body{min-width:0;display:grid;gap:0}
 .member-head{display:flex;align-items:center;gap:8px}
 .member-name{font-size:15px;font-weight:600;letter-spacing:-0.02em}
@@ -268,7 +271,8 @@ input,select,textarea{font:inherit;color:inherit}
 .recent{margin-top:6px}
 .recent li{padding:11px 0;border-bottom:1px solid var(--line-soft);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
 .recent li:last-child{border-bottom:0}
-.recent .r-who{font-size:11.5px;font-weight:700;color:var(--c,var(--muted))}
+.recent .r-who{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--c,var(--muted))}
+.recent .r-who .avatar{width:16px;height:16px}
 .recent .r-time{font-size:11.5px;color:var(--muted)}
 .recent .r-text{grid-column:1/-1;min-width:0;font-size:13.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -282,7 +286,8 @@ input,select,textarea{font:inherit;color:inherit}
   border-left:2px solid var(--c,var(--line));
   margin-bottom:2px;
 }
-.msg-head{display:flex;align-items:baseline;gap:8px}
+.msg-head{display:flex;align-items:center;gap:8px}
+.msg-head .avatar{width:20px;height:20px}
 .msg-who{font-size:12px;font-weight:700;color:var(--c,var(--ink-2));letter-spacing:-0.01em}
 .msg-time{margin-left:auto;font-size:11.5px;color:var(--muted)}
 .msg-text{font-size:14.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;margin-top:2px}
@@ -323,7 +328,8 @@ input,select,textarea{font:inherit;color:inherit}
 .wl-row:last-child{border-bottom:0}
 .wl-time{font-size:11.5px;color:var(--muted);padding-top:1px;font-variant-numeric:tabular-nums}
 .wl-body{min-width:0}
-.wl-who{display:block;font-size:11px;font-weight:700;color:var(--c,var(--muted));margin-bottom:1px}
+.wl-who{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--c,var(--muted));margin-bottom:1px}
+.wl-who .avatar{width:16px;height:16px}
 .wl-text{font-size:14px;line-height:1.6;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}
 
 .composer{
@@ -424,7 +430,8 @@ input,select,textarea{font:inherit;color:inherit}
 .approval-item-body{min-width:0;flex:1 1 150px}
 .approval-item-title{font-size:14.5px;font-weight:700;letter-spacing:-0.01em;overflow-wrap:anywhere}
 .approval-item-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:2px}
-.approval-item-owner{font-weight:600;color:#9A3412}
+.approval-item-owner{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:#9A3412}
+.approval-item-owner .avatar{width:16px;height:16px}
 .approval-item-meta .dot{color:#E7B98E}
 .approval-item-actions{display:flex;gap:8px;flex:none;margin-left:auto}
 .task-due{font-weight:600;color:var(--ink-2)}

@@ -28,6 +28,13 @@ const AUTHOR_COLOR = { "대표": "#1D4ED8", "피코": "#059669", "피클": "#059
 const AUTHOR_LABEL = { "대표": "대표(명관)", "피코": "피코", "피클": "피코", "무무": "무무", "뮤즈": "무무" };
 const MEMBER_DISPLAY_NAME = { pickle: "피코", muse: "무무" };
 const OWNER_DISPLAY_NAME = { "피클": "피코", "뮤즈": "무무" };
+/* 아바타는 GitHub Pages 정적 파일(img/)에서 불러옵니다(Firestore 읽기 0건). */
+const AVATAR_BY_MEMBER = { myeonggwan: "img/ceo.png", pickle: "img/pico.svg", muse: "img/mumu.png" };
+const AVATAR_BY_AUTHOR = {
+  "대표": "img/ceo.png",
+  "피클": "img/pico.svg", "피코": "img/pico.svg",
+  "뮤즈": "img/mumu.png", "무무": "img/mumu.png"
+};
 const MEMBER_STATES = ["작업 중", "대기", "자리 비움", "퇴근"];
 const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
 const MSG_PAGE = 30;
@@ -109,6 +116,30 @@ function josa(word, withBatchim, withoutBatchim) {
   const code = last.charCodeAt(0);
   if (code < 0xac00 || code > 0xd7a3) return withoutBatchim;
   return (code - 0xac00) % 28 > 0 ? withBatchim : withoutBatchim;
+}
+function avatarForAuthor(author) {
+  return AVATAR_BY_AUTHOR[String(author || "")] || "";
+}
+function createAvatar(src, extraClass) {
+  if (!src) return null;
+  const img = document.createElement("img");
+  img.className = "avatar" + (extraClass ? " " + extraClass : "");
+  img.src = src;
+  img.alt = "";
+  img.decoding = "async";
+  return img;
+}
+function renderMemberAvatar(init, src, fallback) {
+  const cur = init.querySelector("img.avatar");
+  if (src) {
+    if (cur && cur.getAttribute("src") === src) return;
+    init.textContent = "";
+    const img = createAvatar(src, "avatar--member");
+    img.addEventListener("error", () => { init.textContent = fallback || "?"; }, { once: true });
+    init.appendChild(img);
+  } else {
+    init.textContent = fallback || "?";
+  }
 }
 function toast(msg) {
   toastEl.textContent = msg;
@@ -567,7 +598,7 @@ function buildMemberRow(m) {
 function updateMemberRow(li, m) {
   const displayName = MEMBER_DISPLAY_NAME[m.id] || m.name || "";
   li.style.setProperty("--c", MEMBER_COLOR[m.id] || "#64748B");
-  li.querySelector(".member-init").textContent = (displayName || "?").slice(0, 1);
+  renderMemberAvatar(li.querySelector(".member-init"), AVATAR_BY_MEMBER[m.id] || "", (displayName || "?").slice(0, 1));
   li.querySelector(".member-name").textContent = displayName;
   li.querySelector(".member-role").textContent = m.role || "";
 
@@ -656,7 +687,9 @@ function renderRecent() {
     li.style.setProperty("--c", AUTHOR_COLOR[m.author] || "#64748B");
     const who = document.createElement("span");
     who.className = "r-who";
-    who.textContent = AUTHOR_LABEL[m.author] || m.author;
+    const rAvatar = createAvatar(avatarForAuthor(m.author), "avatar--recent");
+    if (rAvatar) who.appendChild(rAvatar);
+    who.appendChild(document.createTextNode(AUTHOR_LABEL[m.author] || m.author || "알 수 없음"));
     const time = document.createElement("span");
     time.className = "r-time";
     time.textContent = hhmm(toDate(m.createdAt));
@@ -754,6 +787,8 @@ function renderChat(nearBottom) {
 
     const head = document.createElement("div");
     head.className = "msg-head";
+    const cAvatar = createAvatar(avatarForAuthor(m.author), "avatar--chat");
+    if (cAvatar) head.appendChild(cAvatar);
     const who = document.createElement("span");
     who.className = "msg-who";
     who.textContent = AUTHOR_LABEL[m.author] || m.author || "알 수 없음";
@@ -861,7 +896,11 @@ function renderWorkLog() {
       const who = document.createElement("span");
       who.className = "wl-who";
       who.style.setProperty("--c", AUTHOR_COLOR[w.author] || "#64748B");
-      who.textContent = AUTHOR_LABEL[w.author] || w.author || "알 수 없음";
+      const wAvatar = createAvatar(avatarForAuthor(w.author), "avatar--ledger");
+      if (wAvatar) who.appendChild(wAvatar);
+      const wName = document.createElement("span");
+      wName.textContent = AUTHOR_LABEL[w.author] || w.author || "알 수 없음";
+      who.appendChild(wName);
 
       const text = document.createElement("p");
       text.className = "wl-text";
@@ -949,7 +988,9 @@ function renderApprovalCard() {
     meta.className = "approval-item-meta";
     const mOwner = document.createElement("span");
     mOwner.className = "approval-item-owner";
-    mOwner.textContent = "담당 " + (OWNER_DISPLAY_NAME[t.owner] || t.owner || "미정");
+    const ownerAvatar = createAvatar(avatarForAuthor(t.owner), "avatar--owner");
+    if (ownerAvatar) mOwner.appendChild(ownerAvatar);
+    mOwner.appendChild(document.createTextNode("담당 " + (OWNER_DISPLAY_NAME[t.owner] || t.owner || "미정")));
     meta.appendChild(mOwner);
     const due = taskDueInfo(t);
     if (due) {
