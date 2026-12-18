@@ -146,20 +146,23 @@ input,select,textarea{font:inherit;color:inherit}
 .tabs::-webkit-scrollbar{display:none}
 .tab{
   position:relative;flex:none;
-  height:48px;padding:0 6px;
-  font-size:12.5px;font-weight:600;color:var(--muted);
+  height:48px;padding:0 4px;
+  font-size:12px;font-weight:600;color:var(--muted);
   border-bottom:2px solid transparent;
-  display:inline-flex;align-items:center;gap:5px;
+  display:inline-flex;align-items:center;gap:3px;
   white-space:nowrap;
   transition:color .15s ease;
 }
 .tab.is-on{color:var(--blue);border-bottom-color:var(--blue)}
-/* 탭이 다섯 개라 좁은 화면에서는 글자를 조금 줄여 한 줄에 모두 들어가게 합니다 */
+/* 탭 4개 — 좁은 화면에서도 한 줄에 들어가도록 여백을 조절 */
 @media (min-width:760px){
-  .tab{padding:0 11px;font-size:13.5px}
+  .tab{padding:0 11px;font-size:13.5px;gap:5px}
 }
-.tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger);color:#fff;font-size:11px;font-weight:800;line-height:1;letter-spacing:0}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--danger);color:#fff;font-size:10px;font-weight:800;line-height:1;letter-spacing:0}
 .tab-badge[hidden]{display:none}
+@media (min-width:760px){
+  .tab-badge{min-width:18px;height:18px;padding:0 5px;font-size:11px}
+}
 
 /* ───────── 본문 ───────── */
 .office{display:flex;flex-direction:column;height:100dvh;min-height:100dvh;overflow:hidden}
@@ -430,6 +433,81 @@ input,select,textarea{font:inherit;color:inherit}
 .foot{font-size:12px;color:var(--muted);line-height:1.7;margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft)}
 
 .empty{font-size:13.5px;color:var(--muted);padding:20px 0;line-height:1.7}
+
+/* ───── 더 보기 버튼 ───── */
+.load-more{
+  flex:none;width:100%;height:36px;margin:8px 0 2px;
+  border:1px solid var(--line);border-radius:8px;
+  background:var(--ground);color:var(--blue);
+  font-size:12.5px;font-weight:600;
+}
+.load-more[hidden]{display:none}
+.load-more:disabled{opacity:.6}
+.load-more:active{background:var(--line-soft)}
+
+/* ───── 할 일 도구줄 ───── */
+.due-field{
+  display:inline-flex;align-items:center;gap:5px;
+  height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;
+  background:var(--paper);font-size:12px;font-weight:600;color:var(--muted);
+  min-width:0;
+}
+.due-input{
+  border:0;background:transparent;padding:0;height:30px;width:118px;min-width:0;
+  font-size:12.5px;color:var(--ink-2);
+}
+.due-input:focus{outline:none}
+.task-tools{
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+  margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);
+  min-width:0;max-width:100%;
+}
+.task-filter .chip[data-owner="전체"]{--c:var(--muted)}
+.task-sort{
+  margin-left:auto;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);
+  appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,#94A3B8 50%),linear-gradient(135deg,#94A3B8 50%,transparent 50%);
+  background-position:calc(100% - 13px) 11px,calc(100% - 9px) 11px;
+  background-size:4px 4px,4px 4px;
+  background-repeat:no-repeat;
+  padding-right:24px;
+}
+.done-toggle{
+  height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);
+  white-space:nowrap;
+}
+.done-toggle[hidden]{display:none}
+.done-toggle[aria-pressed="true"]{border-color:var(--blue);color:var(--blue);background:#F3F6FE}
+
+/* ───── 운영 중인 도구·루틴 요약 ───── */
+.ops{margin-top:24px}
+.ops .sec-head--sub{margin-top:0}
+.ops-grid{display:grid;gap:10px;margin-top:12px}
+@media (min-width:760px){
+  .ops-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.op-card{border:1px solid var(--line-soft);border-radius:10px;padding:11px 12px;background:var(--ground);min-width:0}
+.op-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.op-name{font-size:13.5px;font-weight:700;letter-spacing:-0.015em}
+.op-state{
+  margin-left:auto;font-size:10.5px;font-weight:700;line-height:1.8;
+  padding:0 7px;border-radius:5px;color:var(--emerald);background:#F1FAF6;border:1px solid #BFE8D8;white-space:nowrap;
+}
+.op-desc{font-size:12.5px;color:var(--ink-2);line-height:1.55;margin-top:4px}
+.op-card .foot{margin-top:0}
+
+/* ───── 결재 대기 강조 ───── */
+.task.is-approval{
+  margin:8px 0;padding:12px;
+  background:#FFF8F1;border:1px solid #FED7AA;border-left:4px solid #EA580C;border-radius:10px;
+}
+.task.is-approval .approval-label{background:#EA580C;border-color:#EA580C;color:#fff}
+.task.is-approval .approval-label::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:5px;vertical-align:1px}
+.task-due{font-weight:600;color:var(--ink-2)}
+.task-due.is-today{color:#B45309}
+.task-due.is-overdue{color:var(--danger)}
 
 /* ───── 토스트 ───── */
 .toast{

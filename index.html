@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D4ED8'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='12' font-weight='700' fill='white' text-anchor='middle'%3EMG%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body>
 
@@ -54,7 +54,6 @@
     <button class="tab" id="tab-chat" role="tab" type="button" data-panel="chat" aria-selected="false" aria-controls="panel-chat">팀 채팅방<span class="tab-badge" id="chatBadge" hidden aria-label="안 읽은 글"></span></button>
     <button class="tab" id="tab-log" role="tab" type="button" data-panel="log" aria-selected="false" aria-controls="panel-log">업무 기록판</button>
     <button class="tab" id="tab-tasks" role="tab" type="button" data-panel="tasks" aria-selected="false" aria-controls="panel-tasks">오늘 맡긴 일<span class="tab-badge" id="approvalBadge" hidden aria-label="결재 대기"></span></button>
-    <button class="tab" id="tab-assets" role="tab" type="button" data-panel="assets" aria-selected="false" aria-controls="panel-assets">자산·루틴</button>
   </nav>
 
   <main class="page">
@@ -97,6 +96,36 @@
           </div>
 
         </div>
+
+        <div class="ops">
+          <div class="sec-head sec-head--sub">
+            <h2 class="sec-title">운영 중인 도구·루틴</h2>
+            <span class="sec-note">고객 정보는 담지 않습니다</span>
+          </div>
+          <ul class="ops-grid">
+            <li class="op-card">
+              <div class="op-top"><h3 class="op-name">FC 고객 관리판</h3><span class="op-state">운영 중</span></div>
+              <p class="op-desc">노션 계약고객 관리와 실시간 연동. 계약·보장 일정·안내 문구를 한 화면에서 봅니다.</p>
+            </li>
+            <li class="op-card">
+              <div class="op-top"><h3 class="op-name">면책·감액 계산기</h3><span class="op-state">운영 중</span></div>
+              <p class="op-desc">상담 현장용. 특약을 고르면 50%·100% 보장 개시일과 감액 기간을 계산합니다.</p>
+            </li>
+            <li class="op-card">
+              <div class="op-top"><h3 class="op-name">아침 8시 통합 브리핑</h3><span class="op-state">운영 중</span></div>
+              <p class="op-desc">매일 08:00. 오늘 일정과 고객에게 보낼 데일리 메시지 초안을 준비합니다.</p>
+            </li>
+            <li class="op-card">
+              <div class="op-top"><h3 class="op-name">미팅 전후 브리핑·일지 체크</h3><span class="op-state">운영 중</span></div>
+              <p class="op-desc">미팅 30분 전 브리핑, 끝나고 1시간 뒤 상담 일지 작성을 확인합니다.</p>
+            </li>
+            <li class="op-card">
+              <div class="op-top"><h3 class="op-name">오피스 10분 감시</h3><span class="op-state">운영 중</span></div>
+              <p class="op-desc">팀 채팅방의 새 글을 10분마다 확인해 필요한 답장과 보고를 챙깁니다.</p>
+            </li>
+          </ul>
+          <p class="foot">이 페이지는 MG Finance Office의 운영 현황만 다룹니다. 고객 이름·연락처·계약 내용은 여기에 저장하지 않습니다.</p>
+        </div>
       </div>
     </section>
 
@@ -108,6 +137,7 @@
           <p class="sec-note" id="chatHint">피클·뮤즈가 의논하고 대화를 나눕니다</p>
         </div>
 
+        <button class="load-more" id="chatMore" type="button" hidden>이전 대화 더 보기</button>
         <ul class="log" id="chatLog" aria-live="polite">
           <li class="empty">아직 대화가 없습니다. 아래에서 첫 말을 남겨 보세요.</li>
         </ul>
@@ -131,6 +161,7 @@
 
         <p class="notice" id="logNotice" role="status" hidden></p>
 
+        <button class="load-more" id="logMore" type="button" hidden>이전 기록 더 보기</button>
         <ul class="log log--ledger" id="logList" aria-live="polite">
           <li class="empty">아직 남긴 업무 기록이 없습니다. 아래에서 첫 기록을 남겨 보세요.</li>
         </ul>
@@ -160,61 +191,29 @@
               <button class="chip chip--sm" type="button" data-owner="뮤즈" aria-pressed="false"><i style="--c:var(--violet)"></i>뮤즈</button>
               <button class="chip chip--sm" type="button" data-owner="대표" aria-pressed="false"><i style="--c:var(--blue)"></i>대표</button>
             </div>
+            <label class="due-field" for="taskDue"><span>기한</span><input class="due-input" id="taskDue" type="date" aria-label="기한 (선택)"></label>
             <button class="btn-small" type="submit">추가</button>
           </div>
         </form>
 
+        <div class="task-tools">
+          <div class="owner task-filter" id="taskOwnerFilter" role="group" aria-label="담당 필터">
+            <button class="chip chip--sm is-on" type="button" data-owner="전체" aria-pressed="true">전체</button>
+            <button class="chip chip--sm" type="button" data-owner="피클" aria-pressed="false"><i style="--c:var(--emerald)"></i>피클</button>
+            <button class="chip chip--sm" type="button" data-owner="뮤즈" aria-pressed="false"><i style="--c:var(--violet)"></i>뮤즈</button>
+            <button class="chip chip--sm" type="button" data-owner="대표" aria-pressed="false"><i style="--c:var(--blue)"></i>대표</button>
+          </div>
+          <select class="task-sort" id="taskSort" aria-label="정렬">
+            <option value="priority">결재 대기 우선</option>
+            <option value="state">상태별</option>
+            <option value="newest">최신순</option>
+          </select>
+          <button class="done-toggle" id="doneToggle" type="button" aria-pressed="false" hidden>완료 항목 보기</button>
+        </div>
+
         <ul class="tasks" id="taskList">
           <li class="empty">아직 맡긴 일이 없습니다. 위에서 첫 일을 추가하세요.</li>
         </ul>
-      </div>
-    </section>
-
-    <!-- 5. 자산·루틴 -->
-    <section class="panel" id="panel-assets" role="tabpanel" aria-labelledby="tab-assets" hidden>
-      <div class="sheet">
-        <div class="sec-head">
-          <h2 class="sec-title">운영 중인 자산·루틴</h2>
-          <span class="sec-note">고객 정보는 담지 않습니다</span>
-        </div>
-        <ul class="assets">
-          <li class="asset">
-            <span class="asset-state is-live">운영 중</span>
-            <div class="asset-body">
-              <h3 class="asset-name">FC 고객 관리판</h3>
-              <p class="asset-desc">노션 계약고객 관리와 실시간 연동. 계약·보장 일정·안내 문구를 한 화면에서 봅니다.</p>
-            </div>
-          </li>
-          <li class="asset">
-            <span class="asset-state is-live">운영 중</span>
-            <div class="asset-body">
-              <h3 class="asset-name">보험 면책·감액 계산기</h3>
-              <p class="asset-desc">상담 현장용. 특약을 고르면 50%·100% 보장 개시일과 감액 기간을 계산합니다.</p>
-            </div>
-          </li>
-          <li class="asset">
-            <span class="asset-state is-live">운영 중</span>
-            <div class="asset-body">
-              <h3 class="asset-name">아침 데일리·일정 브리핑</h3>
-              <p class="asset-desc">매일 08:00. 오늘 일정과 고객에게 보낼 데일리 메시지 초안을 준비합니다.</p>
-            </div>
-          </li>
-          <li class="asset">
-            <span class="asset-state is-live">운영 중</span>
-            <div class="asset-body">
-              <h3 class="asset-name">미팅 브리핑 &amp; 일지 체크</h3>
-              <p class="asset-desc">미팅 30분 전 브리핑, 끝나고 1시간 뒤 상담 일지 작성을 확인합니다.</p>
-            </div>
-          </li>
-          <li class="asset">
-            <span class="asset-state">준비 중</span>
-            <div class="asset-body">
-              <h3 class="asset-name">네이버 보험 블로그</h3>
-              <p class="asset-desc">'조명관의 든든한 보험 이야기'. 기본 세팅을 마치면 정보글을 올립니다.</p>
-            </div>
-          </li>
-        </ul>
-        <p class="foot">이 페이지는 MG Finance Office의 운영 현황만 다룹니다. 고객 이름·연락처·계약 내용은 여기에 저장하지 않습니다.</p>
       </div>
     </section>
 
@@ -238,6 +237,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="app.js?v=30"></script>
+<script type="module" src="app.js?v=31"></script>
 </body>
 </html>

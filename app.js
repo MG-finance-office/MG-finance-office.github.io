@@ -2,7 +2,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   getFirestore, collection, doc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc,
-  query, orderBy, limit, Timestamp
+  getDocs, query, orderBy, limit, startAfter, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* ── 설정 ───────────────────────────────────────────── */
@@ -29,6 +29,9 @@ const AUTHOR_LABEL = { "대표": "대표(명관)", "피클": "피클(비서)", "
 const STATES = ["대기", "진행 중", "완료"];
 const MEMBER_STATES = ["작업 중", "대기", "자리 비움", "퇴근"];
 const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
+const MSG_PAGE = 30;
+const LOG_PAGE = 20;
+const TASK_LIMIT = 50;
 
 const LOG_NOTICE_MAIN = "Firestore 규칙에 work_logs를 추가하면 기록이 저장됩니다.";
 const LOG_NOTICE_SUB = "Firebase 콘솔 → Firestore Database → 규칙에 work_logs 한 줄을 넣고 게시한 뒤, 이 화면을 새로 고치면 바로 쓸 수 있습니다.";
@@ -47,9 +50,11 @@ const liveEl = $("#live"), liveText = $("#liveText");
 const bandDate = $("#bandDate"), officeLine = $("#officeLine");
 const memberList = $("#memberList"), chatLog = $("#chatLog"), taskList = $("#taskList"), recentChat = $("#recentChat");
 const chatForm = $("#chatForm"), chatInput = $("#chatInput"), sendBtn = $("#sendBtn"), chatBadge = $("#chatBadge");
+const chatMore = $("#chatMore"), logMore = $("#logMore");
 const logForm = $("#logForm"), logInput = $("#logInput"), logSendBtn = $("#logSendBtn");
 const logList = $("#logList"), logNotice = $("#logNotice"), logHint = $("#logHint");
-const taskForm = $("#taskForm"), taskTitle = $("#taskTitle");
+const taskForm = $("#taskForm"), taskTitle = $("#taskTitle"), taskDue = $("#taskDue");
+const taskSortEl = $("#taskSort"), doneToggle = $("#doneToggle"), taskOwnerFilter = $("#taskOwnerFilter");
 const toastEl = $("#toast");
 const rejectModal = $("#rejectModal"), rejectForm = $("#rejectForm");
 const rejectReason = $("#rejectReason"), rejectCount = $("#rejectCount");
@@ -59,7 +64,11 @@ const rejectCancel = $("#rejectCancel"), rejectSubmit = $("#rejectSubmit");
 let db = null;
 let members = [];
 let messages = [];
+let liveMessages = [];
+let olderMessages = [];
 let workLogs = [];
+let liveLogs = [];
+let olderLogs = [];
 let tasks = [];
 let owner = "피클";
 let activePanel = "status";
@@ -72,6 +81,17 @@ let unreadDividerId = null;
 let markingChatRead = false;
 let rejectResolver = null;
 let rejectReturnFocus = null;
+let msgsInitialized = false;
+let msgsHasMore = false;
+let msgsOldestSnap = null;
+let msgsLoading = false;
+let logsInitialized = false;
+let logsHasMore = false;
+let logsOldestSnap = null;
+let logsLoading = false;
+let taskSort = "priority";
+let taskOwner = "전체";
+let showDoneTasks = false;
 
 /* ── 유틸 ───────────────────────────────────────────── */
 function hhmm(date) {
@@ -163,7 +183,7 @@ const tabs = Array.from(document.querySelectorAll(".tab"));
 const tabsEl = $("#tabs");
 const panels = {
   status: $("#panel-status"), chat: $("#panel-chat"), log: $("#panel-log"),
-  tasks: $("#panel-tasks"), assets: $("#panel-assets")
+  tasks: $("#panel-tasks")
 };
 
 function revealTab(tab) {
@@ -184,8 +204,8 @@ function applyPanel(name, scroll = true) {
   });
   Object.entries(panels).forEach(([k, el]) => { el.hidden = k !== name; });
   if (name === "chat") {
-    const unread = unreadMessages();
-    if (unread.length && !unreadDividerId) unreadDividerId = unread[0].id;
+    const unread = unreadState();
+    if (unread.count && !unreadDividerId) unreadDividerId = unread.firstId;
     renderChat(false);
     updateChatBadge();
     if (chatReady) requestAnimationFrame(scrollChatToUnread);
@@ -251,22 +271,88 @@ async function seedMembers() {
   }
 }
 
-function unreadMessages() {
-  if (!readStateLoaded || !messages.length) return [];
+function byCreatedAsc(a, b) {
+  return toDate(a.createdAt).getTime() - toDate(b.createdAt).getTime();
+}
+
+/* 최근 30개 창에서 읽지 않은 글을 셉니다. 읽은 위치가 창보다 오래되면(30+)로 표시합니다. */
+function unreadState() {
+  if (!readStateLoaded || !messages.length) return { count: 0, overflow: false, firstId: null };
   let start = 0;
+  let overflow = false;
   if (lastSeenMessageId) {
     const idx = messages.findIndex(m => m.id === lastSeenMessageId);
-    start = idx >= 0 ? idx + 1 : 0;
+    if (idx >= 0) start = idx + 1;
+    else if (msgsHasMore) overflow = true;
   }
-  return messages.slice(start).filter(m => m.author !== SELF_AUTHOR);
+  const list = messages.slice(start).filter(m => m.author !== SELF_AUTHOR);
+  return { count: list.length, overflow, firstId: list.length ? list[0].id : null };
 }
 
 function updateChatBadge() {
-  const count = activePanel === "chat" ? 0 : unreadMessages().length;
-  chatBadge.hidden = count === 0;
-  chatBadge.textContent = count > 99 ? "99+" : String(count);
-  chatBadge.setAttribute("aria-label", "안 읽은 글 " + count + "개");
+  const st = unreadState();
+  const hiddenByTab = activePanel === "chat";
+  const over = hiddenByTab ? false : (st.overflow || st.count > 30);
+  const count = hiddenByTab ? 0 : st.count;
+  chatBadge.hidden = hiddenByTab || (count === 0 && !over);
+  chatBadge.textContent = over ? "30+" : String(count);
+  chatBadge.setAttribute("aria-label", "안 읽은 글 " + (over ? "30개 이상" : count + "개"));
 }
+
+function updateChatMoreButton() {
+  chatMore.hidden = !msgsHasMore;
+}
+
+function mergeMessages() {
+  const map = new Map();
+  olderMessages.forEach(m => map.set(m.id, m));
+  /* 실시간 창이 밀려 밖으로 나간 글도 이미 불러온 것은 남겨 둔다 */
+  messages.forEach(m => map.set(m.id, m));
+  liveMessages.forEach(m => map.set(m.id, m));
+  messages = Array.from(map.values()).sort(byCreatedAsc);
+}
+
+async function loadOlderMessages() {
+  if (msgsLoading || !msgsHasMore || !msgsOldestSnap) return;
+  msgsLoading = true;
+  chatMore.disabled = true;
+  chatMore.textContent = "불러오는 중…";
+  try {
+    const q = query(
+      collection(db, "messages"),
+      orderBy("createdAt", "desc"),
+      startAfter(msgsOldestSnap),
+      limit(MSG_PAGE)
+    );
+    const snap = await getDocs(q);
+    const older = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (older.length) {
+      const have = new Set([...messages.map(m => m.id), ...olderMessages.map(m => m.id)]);
+      older.forEach(m => { if (!have.has(m.id)) { olderMessages.push(m); have.add(m.id); } });
+      olderMessages.sort(byCreatedAsc);
+      msgsOldestSnap = snap.docs[snap.docs.length - 1];
+    }
+    msgsHasMore = snap.docs.length === MSG_PAGE;
+    mergeMessages();
+    renderChat(false);
+    updateChatBadge();
+    if (older.length) {
+      chatLog.scrollTop = 0;
+    } else {
+      toast("더 이상 이전 대화가 없습니다.");
+    }
+  } catch (err) {
+    console.error(err);
+    toast("이전 대화를 불러오지 못했습니다.");
+  } finally {
+    msgsLoading = false;
+    chatMore.disabled = false;
+    chatMore.textContent = "이전 대화 더 보기";
+    updateChatMoreButton();
+  }
+}
+
+chatMore.addEventListener("click", loadOlderMessages);
 
 async function markChatRead(force = false) {
   if (!db || !readStateLoaded || !messages.length || markingChatRead) return;
@@ -308,15 +394,24 @@ function watchReadState() {
 }
 
 function watchMessages() {
-  const q = query(collection(db, "messages"), orderBy("createdAt", "asc"), limit(300));
+  const q = query(collection(db, "messages"), orderBy("createdAt", "desc"), limit(MSG_PAGE));
   onSnapshot(q,
     (snap) => {
       setLive("on", "실시간 연결");
       const nearBottom = isNearBottom();
-      messages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      liveMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort(byCreatedAsc);
+      if (!msgsInitialized) {
+        msgsInitialized = true;
+        msgsHasMore = snap.docs.length === MSG_PAGE;
+        msgsOldestSnap = snap.docs.length ? snap.docs[snap.docs.length - 1] : null;
+      } else if (!olderMessages.length) {
+        msgsOldestSnap = snap.docs.length ? snap.docs[snap.docs.length - 1] : null;
+      }
+      mergeMessages();
       renderChat(nearBottom);
       renderRecent();
       renderSummary();
+      updateChatMoreButton();
       if (readStateLoaded && !lastSeenMessageId && messages.length) {
         lastSeenMessageId = messages[messages.length - 1].id;
         markChatRead(true);
@@ -329,20 +424,30 @@ function watchMessages() {
 }
 
 function watchWorkLogs() {
-  const q = query(collection(db, "work_logs"), orderBy("createdAt", "asc"), limit(300));
+  const q = query(collection(db, "work_logs"), orderBy("createdAt", "desc"), limit(LOG_PAGE));
   onSnapshot(q,
     (snap) => {
       showLogNotice(false);
-      workLogs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      liveLogs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort(byCreatedAsc);
+      if (!logsInitialized) {
+        logsInitialized = true;
+        logsHasMore = snap.docs.length === LOG_PAGE;
+        logsOldestSnap = snap.docs.length ? snap.docs[snap.docs.length - 1] : null;
+      } else if (!olderLogs.length) {
+        logsOldestSnap = snap.docs.length ? snap.docs[snap.docs.length - 1] : null;
+      }
+      mergeWorkLogs();
       renderWorkLog();
+      updateLogMoreButton();
     },
     (err) => {
       console.error(err);
       /* work_logs 규칙이 아직 없을 때: 앱 전체는 그대로 두고 기록판에만 안내합니다 */
       if (err && (err.code === "permission-denied" || /insufficient permissions/i.test(err.message || ""))) {
         showLogNotice(true);
-        workLogs = [];
+        liveLogs = []; olderLogs = []; workLogs = [];
         renderWorkLog();
+        updateLogMoreButton();
       } else {
         logHint.textContent = "업무 기록을 불러오지 못했습니다";
       }
@@ -350,8 +455,61 @@ function watchWorkLogs() {
   );
 }
 
+function updateLogMoreButton() {
+  logMore.hidden = !logsHasMore;
+}
+
+function mergeWorkLogs() {
+  const map = new Map();
+  olderLogs.forEach(w => map.set(w.id, w));
+  workLogs.forEach(w => map.set(w.id, w));
+  liveLogs.forEach(w => map.set(w.id, w));
+  workLogs = Array.from(map.values()).sort(byCreatedAsc);
+}
+
+async function loadOlderLogs() {
+  if (logsLoading || !logsHasMore || !logsOldestSnap) return;
+  logsLoading = true;
+  logMore.disabled = true;
+  logMore.textContent = "불러오는 중…";
+  try {
+    const q = query(
+      collection(db, "work_logs"),
+      orderBy("createdAt", "desc"),
+      startAfter(logsOldestSnap),
+      limit(LOG_PAGE)
+    );
+    const snap = await getDocs(q);
+    const older = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (older.length) {
+      const have = new Set([...workLogs.map(w => w.id), ...olderLogs.map(w => w.id)]);
+      older.forEach(w => { if (!have.has(w.id)) { olderLogs.push(w); have.add(w.id); } });
+      olderLogs.sort(byCreatedAsc);
+      logsOldestSnap = snap.docs[snap.docs.length - 1];
+    }
+    logsHasMore = snap.docs.length === LOG_PAGE;
+    mergeWorkLogs();
+    renderWorkLog();
+    if (older.length) {
+      logList.scrollTop = logList.scrollHeight;
+    } else {
+      toast("더 이상 이전 기록이 없습니다.");
+    }
+  } catch (err) {
+    console.error(err);
+    toast("이전 기록을 불러오지 못했습니다.");
+  } finally {
+    logsLoading = false;
+    logMore.disabled = false;
+    logMore.textContent = "이전 기록 더 보기";
+    updateLogMoreButton();
+  }
+}
+
+logMore.addEventListener("click", loadOlderLogs);
+
 function watchTasks() {
-  const q = query(collection(db, "tasks"), orderBy("createdAt", "asc"), limit(300));
+  const q = query(collection(db, "tasks"), orderBy("createdAt", "desc"), limit(TASK_LIMIT));
   onSnapshot(q,
     (snap) => {
       setLive("on", "실시간 연결");
@@ -623,7 +781,10 @@ function renderChat(nearBottom) {
     chatLog.appendChild(li);
   });
   chatReady = true;
-  if (activePanel === "chat" && (first || nearBottom)) requestAnimationFrame(scrollChatToBottom);
+  if (activePanel === "chat") {
+    if (first && unreadDividerId) requestAnimationFrame(scrollChatToUnread);
+    else if (first || nearBottom) requestAnimationFrame(scrollChatToBottom);
+  }
 }
 
 chatForm.addEventListener("submit", async (e) => {
@@ -751,8 +912,47 @@ logForm.addEventListener("submit", async (e) => {
 });
 
 /* ── 할 일 ───────────────────────────────────────────── */
+function taskStateRank(t) {
+  const s = t.state || "대기";
+  return s === "진행 중" ? 0 : s === "대기" ? 1 : 2;
+}
+function taskSortCompare(a, b) {
+  const ca = toDate(a.createdAt).getTime();
+  const cb = toDate(b.createdAt).getTime();
+  if (taskSort === "newest") return cb - ca;
+  if (taskSort === "state") return (taskStateRank(a) - taskStateRank(b)) || (cb - ca);
+  const pa = a.approval === "대기" ? 0 : 1;
+  const pb = b.approval === "대기" ? 0 : 1;
+  return (pa - pb) || (taskStateRank(a) - taskStateRank(b)) || (cb - ca);
+}
+function taskDueInfo(t) {
+  if (!t.dueDate) return null;
+  const due = toDate(t.dueDate);
+  if (isNaN(due.getTime())) return null;
+  const dateText = (due.getMonth() + 1) + "월 " + due.getDate() + "일 (" + WEEKDAY[due.getDay()] + ")";
+  if (t.state === "완료") return { text: "기한 " + dateText, cls: "" };
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate());
+  const diff = Math.round((dueDay - today) / 86400000);
+  if (diff < 0) return { text: "기한 " + dateText + " · 지남", cls: "is-overdue" };
+  if (diff === 0) return { text: "기한 " + dateText + " · 오늘 마감", cls: "is-today" };
+  if (diff === 1) return { text: "기한 " + dateText + " · 내일 마감", cls: "" };
+  return { text: "기한 " + dateText + " · D-" + diff, cls: "" };
+}
+
 function renderTasks() {
   taskList.textContent = "";
+  const byOwner = taskOwner === "전체" ? tasks.slice() : tasks.filter(t => (t.owner || "미정") === taskOwner);
+  const doneCount = byOwner.filter(t => (t.state || "대기") === "완료").length;
+  const visible = byOwner
+    .filter(t => showDoneTasks || (t.state || "대기") !== "완료")
+    .sort(taskSortCompare);
+
+  doneToggle.hidden = doneCount === 0;
+  doneToggle.textContent = "완료 " + doneCount + "건 " + (showDoneTasks ? "숨기기" : "보기");
+  doneToggle.setAttribute("aria-pressed", showDoneTasks ? "true" : "false");
+
   if (!tasks.length) {
     const li = document.createElement("li");
     li.className = "empty";
@@ -760,10 +960,24 @@ function renderTasks() {
     taskList.appendChild(li);
     return;
   }
-  tasks.forEach(t => {
+  if (!visible.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    if (!showDoneTasks && doneCount > 0) {
+      li.textContent = "진행 중인 맡긴 일이 없습니다. 완료 항목 " + doneCount + "건은 숨겨져 있습니다.";
+    } else if (taskOwner !== "전체") {
+      li.textContent = "‘" + taskOwner + "’ 담당으로 맡긴 일이 없습니다.";
+    } else {
+      li.textContent = "조건에 맞는 맡긴 일이 없습니다.";
+    }
+    taskList.appendChild(li);
+    return;
+  }
+  visible.forEach(t => {
     const li = document.createElement("li");
     li.className = "task";
     li.dataset.state = t.state || "대기";
+    if (t.approval === "대기") li.classList.add("is-approval");
 
     const btn = document.createElement("button");
     btn.type = "button";
@@ -786,6 +1000,14 @@ function renderTasks() {
     const mTime = document.createElement("span");
     mTime.textContent = hhmm(toDate(t.createdAt)) + " 등록";
     meta.append(mOwner, d1, mTime);
+    const due = taskDueInfo(t);
+    if (due) {
+      const dDue = document.createElement("span"); dDue.className = "dot"; dDue.textContent = "·";
+      const mDue = document.createElement("span");
+      mDue.className = "task-due" + (due.cls ? " " + due.cls : "");
+      mDue.textContent = due.text;
+      meta.append(dDue, mDue);
+    }
     if (t.state === "완료" && t.doneAt) {
       const d2 = document.createElement("span"); d2.className = "dot"; d2.textContent = "·";
       const mDone = document.createElement("span");
@@ -960,15 +1182,43 @@ document.querySelectorAll("#ownerChips .chip").forEach(c => {
   });
 });
 
+taskOwnerFilter.querySelectorAll(".chip").forEach(c => {
+  c.addEventListener("click", () => {
+    taskOwner = c.dataset.owner;
+    taskOwnerFilter.querySelectorAll(".chip").forEach(x => {
+      const on = x === c;
+      x.classList.toggle("is-on", on);
+      x.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    renderTasks();
+  });
+});
+
+taskSortEl.addEventListener("change", () => {
+  taskSort = taskSortEl.value;
+  renderTasks();
+});
+
+doneToggle.addEventListener("click", () => {
+  showDoneTasks = !showDoneTasks;
+  renderTasks();
+});
+
 taskForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const title = taskTitle.value.trim();
   if (!title) { taskTitle.focus(); return; }
+  const payload = { title, owner, state: "대기", createdAt: Timestamp.now() };
+  if (taskDue.value) {
+    const parts = taskDue.value.split("-").map(Number);
+    if (parts.length === 3 && parts.every(n => !isNaN(n))) {
+      payload.dueDate = Timestamp.fromDate(new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59, 999));
+    }
+  }
   try {
-    await addDoc(collection(db, "tasks"), {
-      title, owner, state: "대기", createdAt: Timestamp.now()
-    });
+    await addDoc(collection(db, "tasks"), payload);
     taskTitle.value = "";
+    taskDue.value = "";
     toast("맡겼습니다.");
   } catch (err) {
     console.error(err);
