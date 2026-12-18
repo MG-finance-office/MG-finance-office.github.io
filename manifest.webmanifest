@@ -1,0 +1,17 @@
+{
+  "name": "MG Finance Office",
+  "short_name": "MG F.O",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0F2E7A",
+  "theme_color": "#0F2E7A",
+  "icons": [
+    {
+      "src": "img/pico.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
