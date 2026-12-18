@@ -25,15 +25,15 @@ const SELF_AUTHOR = "대표";
 const MEMBER_ORDER = ["myeonggwan", "pickle", "muse"];
 const MEMBER_COLOR = { myeonggwan: "#1D4ED8", pickle: "#059669", muse: "#7C3AED" };
 const AUTHOR_COLOR = { "대표": "#1D4ED8", "피코": "#059669", "피클": "#059669", "무무": "#7C3AED", "뮤즈": "#7C3AED" };
-const AUTHOR_LABEL = { "대표": "대표(명관)", "피코": "피코", "피클": "피코", "무무": "무무", "뮤즈": "무무" };
-const MEMBER_DISPLAY_NAME = { pickle: "피코", muse: "무무" };
-const OWNER_DISPLAY_NAME = { "피클": "피코", "뮤즈": "무무" };
+const AUTHOR_LABEL = { "대표": "명관", "피코": "피코", "피클": "피코", "무무": "무무", "뮤즈": "무무" };
+const MEMBER_DISPLAY_NAME = { myeonggwan: "명관", pickle: "피코", muse: "무무" };
+const OWNER_DISPLAY_NAME = { "대표": "명관", "피클": "피코", "뮤즈": "무무" };
 /* 아바타는 GitHub Pages 정적 파일(img/)에서 불러옵니다(Firestore 읽기 0건). */
-const AVATAR_BY_MEMBER = { myeonggwan: "img/ceo.png?v=37", pickle: "img/pico.png?v=37", muse: "img/mumu.png?v=37" };
+const AVATAR_BY_MEMBER = { myeonggwan: "img/ceo.png?v=38", pickle: "img/pico.png?v=38", muse: "img/mumu.png?v=38" };
 const AVATAR_BY_AUTHOR = {
-  "대표": "img/ceo.png?v=37",
-  "피클": "img/pico.png?v=37", "피코": "img/pico.png?v=37",
-  "뮤즈": "img/mumu.png?v=37", "무무": "img/mumu.png?v=37"
+  "대표": "img/ceo.png?v=38",
+  "피클": "img/pico.png?v=38", "피코": "img/pico.png?v=38",
+  "뮤즈": "img/mumu.png?v=38", "무무": "img/mumu.png?v=38"
 };
 const MEMBER_STATES = ["작업 중", "대기", "자리 비움", "퇴근"];
 const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
@@ -569,9 +569,6 @@ function buildMemberRow(m) {
   const name = document.createElement("span");
   name.className = "member-name";
 
-  const role = document.createElement("span");
-  role.className = "member-role";
-
   const sel = document.createElement("select");
   sel.className = "member-status";
   MEMBER_STATES.forEach(s => {
@@ -581,7 +578,7 @@ function buildMemberRow(m) {
   });
   sel.addEventListener("change", () => saveMember(li.dataset.id, { status: sel.value }));
 
-  head.append(name, role, sel);
+  head.append(name, sel);
 
   const note = document.createElement("input");
   note.className = "member-note";
@@ -600,7 +597,6 @@ function updateMemberRow(li, m) {
   li.style.setProperty("--c", MEMBER_COLOR[m.id] || "#64748B");
   renderMemberAvatar(li.querySelector(".member-init"), AVATAR_BY_MEMBER[m.id] || "", (displayName || "?").slice(0, 1));
   li.querySelector(".member-name").textContent = displayName;
-  li.querySelector(".member-role").textContent = m.role || "";
 
   const sel = li.querySelector(".member-status");
   sel.setAttribute("aria-label", displayName + " 상태");
@@ -1092,7 +1088,7 @@ async function decideTask(t, decision) {
     note = entered.trim().slice(0, 200) || "사유 없음";
   }
   const title = t.title || "할 일";
-  const resultText = "[대표 결재] ‘" + title + "’ " + decision + "했습니다." + (decision === "반려" ? " 사유: " + note : "");
+  const resultText = "[명관 결재] ‘" + title + "’ " + decision + "했습니다." + (decision === "반려" ? " 사유: " + note : "");
   try {
     const patch = {
       approval: decision,
