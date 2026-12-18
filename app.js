@@ -24,8 +24,20 @@ const SELF_AUTHOR = "대표";
 
 const MEMBER_ORDER = ["myeonggwan", "pickle", "muse"];
 const MEMBER_COLOR = { myeonggwan: "#1D4ED8", pickle: "#059669", muse: "#7C3AED" };
-const AUTHOR_COLOR = { "대표": "#1D4ED8", "피클": "#059669", "뮤즈": "#7C3AED" };
-const AUTHOR_LABEL = { "대표": "대표(명관)", "피클": "피클(비서)", "뮤즈": "뮤즈(제작)" };
+/* Firestore의 author·owner·members.name 값(규칙상 '피클'·'뮤즈')은 그대로 두고,
+   화면에 보이는 이름만 '피코'·'무무'로 매핑합니다. */
+const NAME_DISPLAY = { "피클": "피코", "뮤즈": "무무" };
+const MEMBER_ID_DISPLAY = { pickle: "피코", muse: "무무" };
+const AUTHOR_COLOR = {
+  "대표": "#1D4ED8",
+  "피클": "#059669", "피코": "#059669",
+  "뮤즈": "#7C3AED", "무무": "#7C3AED"
+};
+const AUTHOR_LABEL = {
+  "대표": "대표(명관)",
+  "피클": "피코(비서)", "피코": "피코(비서)",
+  "뮤즈": "무무(제작)", "무무": "무무(제작)"
+};
 const MEMBER_STATES = ["작업 중", "대기", "자리 비움", "퇴근"];
 const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
 const MSG_PAGE = 30;
@@ -37,8 +49,8 @@ const LOG_NOTICE_SUB = "Firebase 콘솔 → Firestore Database → 규칙에 wor
 
 const SEED_MEMBERS = [
   { id: "myeonggwan", name: "조명관", role: "대표", status: "작업 중", note: "고객 미팅과 상담 일지를 챙깁니다" },
-  { id: "pickle", name: "피클", role: "비서", status: "대기", note: "아침 브리핑과 데일리 메시지를 준비합니다" },
-  { id: "muse", name: "뮤즈", role: "제작", status: "대기", note: "미니앱과 블로그 제작을 맡습니다" }
+  { id: "pickle", name: "피코", role: "비서", status: "대기", note: "아침 브리핑과 데일리 메시지를 준비합니다" },
+  { id: "muse", name: "무무", role: "제작", status: "대기", note: "미니앱과 블로그 제작을 맡습니다" }
 ];
 
 /* ── DOM ───────────────────────────────────────────── */
@@ -107,6 +119,22 @@ function josa(word, withBatchim, withoutBatchim) {
   const code = last.charCodeAt(0);
   if (code < 0xac00 || code > 0xd7a3) return withoutBatchim;
   return (code - 0xac00) % 28 > 0 ? withBatchim : withoutBatchim;
+}
+function displayName(name) {
+  const n = String(name || "").trim();
+  return NAME_DISPLAY[n] || n;
+}
+function memberDisplayName(m) {
+  if (!m) return "";
+  return displayName(m.name) || MEMBER_ID_DISPLAY[m.id] || "";
+}
+function authorLabel(author) {
+  const key = String(author || "");
+  return AUTHOR_LABEL[key] || displayName(key) || "알 수 없음";
+}
+function authorColor(author) {
+  const key = String(author || "");
+  return AUTHOR_COLOR[key] || "#64748B";
 }
 function toast(msg) {
   toastEl.textContent = msg;
@@ -563,19 +591,20 @@ function buildMemberRow(m) {
 }
 
 function updateMemberRow(li, m) {
+  const name = memberDisplayName(m);
   li.style.setProperty("--c", MEMBER_COLOR[m.id] || "#64748B");
-  li.querySelector(".member-init").textContent = (m.name || "?").slice(0, 1);
-  li.querySelector(".member-name").textContent = m.name || "";
+  li.querySelector(".member-init").textContent = (name || "?").slice(0, 1);
+  li.querySelector(".member-name").textContent = name;
   li.querySelector(".member-role").textContent = m.role || "";
 
   const sel = li.querySelector(".member-status");
-  sel.setAttribute("aria-label", (m.name || "") + " 상태");
+  sel.setAttribute("aria-label", (name || "") + " 상태");
   if (document.activeElement !== sel) sel.value = MEMBER_STATES.includes(m.status) ? m.status : "대기";
   sel.classList.toggle("is-working", m.status === "작업 중");
   sel.classList.toggle("is-away", m.status === "자리 비움" || m.status === "퇴근");
 
   const note = li.querySelector(".member-note");
-  note.setAttribute("aria-label", (m.name || "") + " 한 줄 상태 메시지");
+  note.setAttribute("aria-label", (name || "") + " 한 줄 상태 메시지");
   if (document.activeElement !== note && note.value !== (m.note || "")) note.value = m.note || "";
 }
 
@@ -611,7 +640,7 @@ function renderSummary() {
   $("#cDone").textContent = done;
   $("#todayNote").textContent = new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
 
-  const working = members.filter(m => m.status === "작업 중").map(m => m.name).filter(Boolean);
+  const working = members.filter(m => m.status === "작업 중").map(memberDisplayName).filter(Boolean);
   const parts = [];
   if (working.length) {
     const last = working[working.length - 1];
@@ -650,10 +679,10 @@ function renderRecent() {
   }
   messages.slice(-3).reverse().forEach(m => {
     const li = document.createElement("li");
-    li.style.setProperty("--c", AUTHOR_COLOR[m.author] || "#64748B");
+    li.style.setProperty("--c", authorColor(m.author));
     const who = document.createElement("span");
     who.className = "r-who";
-    who.textContent = AUTHOR_LABEL[m.author] || m.author;
+    who.textContent = authorLabel(m.author);
     const time = document.createElement("span");
     time.className = "r-time";
     time.textContent = hhmm(toDate(m.createdAt));
@@ -745,7 +774,7 @@ function renderChat(nearBottom) {
     }
     const li = document.createElement("li");
     li.className = "msg";
-    li.style.setProperty("--c", AUTHOR_COLOR[m.author] || "#64748B");
+    li.style.setProperty("--c", authorColor(m.author));
     if (m.author === SELF_AUTHOR) li.classList.add("is-mine");
     if (!first && i >= messages.length - 1 && m.id !== myLastDocId) li.classList.add("is-new");
 
@@ -753,7 +782,7 @@ function renderChat(nearBottom) {
     head.className = "msg-head";
     const who = document.createElement("span");
     who.className = "msg-who";
-    who.textContent = AUTHOR_LABEL[m.author] || m.author || "알 수 없음";
+    who.textContent = authorLabel(m.author);
     const time = document.createElement("span");
     time.className = "msg-time";
     time.textContent = hhmm(toDate(m.createdAt));
@@ -857,8 +886,8 @@ function renderWorkLog() {
 
       const who = document.createElement("span");
       who.className = "wl-who";
-      who.style.setProperty("--c", AUTHOR_COLOR[w.author] || "#64748B");
-      who.textContent = AUTHOR_LABEL[w.author] || w.author || "알 수 없음";
+      who.style.setProperty("--c", authorColor(w.author));
+      who.textContent = authorLabel(w.author);
 
       const text = document.createElement("p");
       text.className = "wl-text";
@@ -946,7 +975,7 @@ function renderApprovalCard() {
     meta.className = "approval-item-meta";
     const mOwner = document.createElement("span");
     mOwner.className = "approval-item-owner";
-    mOwner.textContent = "담당 " + (t.owner || "미정");
+    mOwner.textContent = "담당 " + (displayName(t.owner) || "미정");
     meta.appendChild(mOwner);
     const due = taskDueInfo(t);
     if (due) {
