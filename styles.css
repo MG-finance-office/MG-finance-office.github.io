@@ -528,6 +528,11 @@ body.modal-open{overflow:hidden}
   .approval-item .approval-btn{padding:0 12px;font-size:13px}
 }
 
+/* 상단 퀵 링크 3칸 */
+.quick-links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.quick-link{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-size:13px;font-weight:700;text-align:center;text-decoration:none}
+.quick-link.is-disabled{color:#94A3B8;background:#F8FAFC}
+
 /* 입력창 밀림 방지: 채팅/기록판에서는 페이지 스크롤을 잠그고 카드 안에서만 스크롤 */
 .page:has(>.panel:not([hidden]) .sheet--chat){overflow:hidden;padding-bottom:12px}
 .sheet--chat{max-height:100%}
