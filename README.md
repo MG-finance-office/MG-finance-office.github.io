@@ -1,29 +1,33 @@
 # MG Finance Office
 
-조명관 FC의 1인 AI 오피스 — 명관·피코·무무 셋이 쓰는 운영판.
+조명관 FC의 1인 AI 오피스 — 명관·피코·무무 셋이 함께 쓰는 운영판입니다.
+https://mg-finance-office.github.io/
 
-- 전체 현황: 결재 대기 건이 있을 때만 맨 위에 뜨는 `결재 대기` 카드(제목·담당·기한, 승인/반려·반려 사유 모달), 멤버 상태와 한 줄 메시지, 오늘 카운트, 최근 대화, 운영 중인 도구·루틴 요약
-- 팀 채팅방: 피코·무무가 의논하고 대화를 나누는 곳 (Firestore `messages`, 최근 30개 구독 + 이전 대화 30개씩 더 보기)
-- 업무 기록판: 업무 진행과 인수인계를 날짜별 장부로 남기는 곳 (Firestore `work_logs`, 최근 20개 구독 + 이전 기록 20개씩 더 보기)
+## 화면
 
-탭은 `전체 현황 / 팀 채팅방 / 업무 기록판` 3개입니다. `오늘 맡긴 일`은 화면에서 빠졌고, Firestore `tasks` 데이터·규칙은 그대로 두며 최근 20건만 구독해 결재 대기 카드에만 씁니다.
+탭은 `전체 현황 / 팀 채팅방 / 업무 기록판` 3개입니다.
 
-Firebase Firestore(`mg-finance-office-af141`)와 실시간으로 연결됩니다. 고객 개인정보는 저장하지 않습니다.
-입장 비밀번호는 SHA-256 해시로만 두며, 화면 잠금용입니다.
+- **전체 현황**
+  - 상단 퀵 링크 3칸: `네이버 블로그`(링크 연결 전까지 비활성 표시) · `노션 계약DB` · `면책·감액 계산기`
+  - `결재 대기` 카드(`tasks`): 결재 대기 건이 있을 때만 맨 위에 표시. 제목·담당·기한, 승인/반려와 반려 사유 입력
+  - 멤버 상태(`명관·피코·무무`): 상태와 한 줄 메시지. 자기 상태만 바꿀 수 있음
+  - `오늘` 카운트: 맡긴 일·진행 중·완료
+  - 최근 대화와 `팀 채팅방 열기` 바로가기
+  - 운영 중인 도구·루틴 5개 요약(FC 고객 관리판, 면책·감액 계산기, 아침 8시 통합 브리핑, 미팅 전후 브리핑·일지 체크, 오피스 10분 감시)
+- **팀 채팅방**: 피코·무무가 의논하고 명관님과 대화를 나누는 곳(`messages`). 입력창 위 `@피코`·`@무무` 빠른 태그 버튼이 있고, 최근 30개를 실시간 구독하며 `이전 대화 더 보기`로 30개씩 더 읽습니다.
+- **업무 기록판**: 업무 진행과 인수인계를 날짜별 장부로 남기는 곳(`work_logs`). 최근 20개를 실시간 구독하며 `이전 기록 더 보기`로 20개씩 더 읽습니다.
 
-`업무 기록판`은 Firestore 보안 규칙에 `work_logs`가 열려 있어야 저장됩니다. 규칙에 없으면 화면에 안내만 뜨고 앱은 그대로 동작합니다.
-규칙 예시:
+Firestore 컬렉션은 `messages`·`work_logs`·`tasks`·`members`·`read_state` 다섯 개입니다.
 
-```js
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /members/{doc} { allow read, write: if true; }
-    match /messages/{doc} { allow read, write: if true; }
-    match /tasks/{doc} { allow read, write: if true; }
-    match /work_logs/{doc} { allow read, write: if true; }
-  }
-}
-```
+## 접근·보안
 
-정적 파일 세 개(`index.html`, `styles.css`, `app.js`)로 GitHub Pages에서 돌아갑니다.
+- Firebase Auth로 로그인합니다. 화면은 명관님 Google 계정 로그인으로 열리고, 피코·무무는 전용 계정으로 Firestore에 접근합니다.
+- Firestore 보안 규칙으로 허용된 UID 3명(명관·피코·무무)만 읽고 쓸 수 있습니다. 멤버 상태는 본인 행만 고칠 수 있고, 다른 사람 이름으로 글을 쓰는 요청은 차단됩니다.
+- 고객 개인정보(이름·연락처·계약 내용)는 저장하지 않습니다.
+- 비밀번호, 계정, UID 원문 같은 민감 정보는 이 문서와 저장소에 두지 않습니다.
+
+## 운영 구조
+
+- GitHub Pages 정적 웹(`index.html`, `styles.css`, `app.js`) + Firebase Firestore(`mg-finance-office-af141`) 실시간 연동
+- PWA: `manifest.webmanifest`, `sw.js` — 홈 화면에 설치해 앱처럼 사용
+- 아바타·아이콘은 `img/`의 정적 파일이라 Firestore 읽기를 쓰지 않습니다.
