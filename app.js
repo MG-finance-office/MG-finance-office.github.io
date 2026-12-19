@@ -821,7 +821,8 @@ function insertMention(tag) {
   const value = chatInput.value;
   const existing = findMentionToken(value, tag);
   if (existing >= 0) {
-    const pos = existing + tag.length;
+    let pos = existing + tag.length;
+    if (/\s/.test(value.charAt(pos))) pos += 1;
     chatInput.focus();
     try { chatInput.setSelectionRange(pos, pos); } catch (_) {}
     return;
