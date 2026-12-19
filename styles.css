@@ -576,3 +576,10 @@ body.modal-open{overflow:hidden}
 .room[data-room="muse"]::before{background-position:100% 50%}
 .room.is-on::before{animation:roomBreath 2.6s ease-in-out infinite}
 .room-bubble{z-index:2}
+
+/* v55 캐릭터 움직임 */
+.room.is-on::before{animation:none}
+.room-char{position:absolute;left:50%;bottom:8%;width:34%;max-width:64px;aspect-ratio:1;object-fit:cover;border-radius:50%;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+.room.is-on .room-char{animation:charWork .7s ease-in-out infinite}
+@keyframes charWork{0%,100%{transform:translateX(-50%) translateY(0) rotate(-3deg)}50%{transform:translateX(-50%) translateY(-7px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.room.is-on .room-char{animation:none}}
