@@ -496,3 +496,7 @@ body.modal-open{overflow:hidden}
   .approval-card{padding:12px 14px}
   .approval-item .approval-btn{padding:0 12px;font-size:13px}
 }
+
+/* 입력창 밀림 방지: 채팅/기록판에서는 페이지 스크롤을 잠그고 카드 안에서만 스크롤 */
+.page:has(>.panel:not([hidden]) .sheet--chat){overflow:hidden;padding-bottom:12px}
+.sheet--chat{max-height:100%}
