@@ -608,6 +608,12 @@ function renderRooms() {
     btn.classList.toggle("is-on", p.online);
   });
 }
+document.querySelectorAll(".room").forEach(btn => btn.addEventListener("click", () => {
+  if (btn.dataset.room === "myeonggwan") { memberList.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  applyPanel("chat");
+  chatInput.value = (btn.dataset.room === "pickle" ? "@피코 " : "@무무 ") + chatInput.value.replace(/^@(피코|무무)\s*/, "");
+  chatInput.focus();
+}));
 
 function buildMemberRow(m) {
   const li = document.createElement("li");

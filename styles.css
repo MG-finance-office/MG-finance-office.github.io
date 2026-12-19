@@ -549,37 +549,3 @@ body.modal-open{overflow:hidden}
 .member-badge.is-online{background:#D1FAE5;color:#047857}
 .member-meta{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
 .member-meta.is-stale{color:#B45309;font-weight:700}
-
-/* v52 일러스트 배너 */
-.rooms{position:relative;aspect-ratio:607/300;background:url("img/office-isometric-top3.jpg") center/cover no-repeat;border-radius:16px;overflow:visible;margin-top:14px}
-.room{background:transparent;border:0;padding:0}
-.room-name,.room-who{display:none}
-.room-bubble{top:6%}
-
-/* v53 움직이는 배너 */
-.rooms{overflow:hidden}
-.rooms::before{content:"";position:absolute;inset:0;background:url("img/office-isometric-top3.jpg") center/cover no-repeat;animation:roomBreath 5s ease-in-out infinite;transform-origin:50% 60%}
-.rooms{background:none}
-.room{position:relative;z-index:1}
-@keyframes roomBreath{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.035) translateY(-4px)}}
-.rooms::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 48%,transparent 62%);background-size:250% 100%;animation:roomShine 4.5s ease-in-out infinite;pointer-events:none}
-@keyframes roomShine{0%{background-position:120% 0}55%,100%{background-position:-30% 0}}
-@media (prefers-reduced-motion:reduce){.rooms::before,.rooms::after,.room-bubble{animation:none}}
-
-/* v54 방별 움직임: 접속/작업 중일 때만 */
-.rooms{background:none;overflow:hidden}
-.rooms::before,.rooms::after{display:none}
-.room{overflow:hidden;cursor:default;pointer-events:none}
-.room::before{content:"";position:absolute;inset:0;background:url("img/office-isometric-top3.jpg") no-repeat;background-size:300% 100%}
-.room[data-room="myeonggwan"]::before{background-position:0% 50%}
-.room[data-room="pickle"]::before{background-position:50% 50%}
-.room[data-room="muse"]::before{background-position:100% 50%}
-.room.is-on::before{animation:roomBreath 2.6s ease-in-out infinite}
-.room-bubble{z-index:2}
-
-/* v55 캐릭터 움직임 */
-.room.is-on::before{animation:none}
-.room-char{position:absolute;left:50%;bottom:8%;width:34%;max-width:64px;aspect-ratio:1;object-fit:cover;border-radius:50%;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
-.room.is-on .room-char{animation:charWork .7s ease-in-out infinite}
-@keyframes charWork{0%,100%{transform:translateX(-50%) translateY(0) rotate(-3deg)}50%{transform:translateX(-50%) translateY(-7px) rotate(3deg)}}
-@media (prefers-reduced-motion:reduce){.room.is-on .room-char{animation:none}}
