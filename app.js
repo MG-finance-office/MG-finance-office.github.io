@@ -35,6 +35,9 @@ const AUTHOR_COLOR = { "대표": "#1D4ED8", "피코": "#059669", "피클": "#059
 const AUTHOR_LABEL = { "대표": "명관", "피코": "피코", "피클": "피코", "무무": "무무", "뮤즈": "무무" };
 const MEMBER_DISPLAY_NAME = { myeonggwan: "명관", pickle: "피코", muse: "무무" };
 const OWNER_DISPLAY_NAME = { "대표": "명관", "피클": "피코", "뮤즈": "무무" };
+/* 담당자 지정 태그(@명관·@피코·@무무) — 색은 MEMBER_COLOR와 같게 맞춥니다 */
+const MENTION_CLASS = { "@명관": "mention-chip--ceo", "@피코": "mention-chip--pico", "@무무": "mention-chip--mumu" };
+const MENTION_RE = /@명관|@피코|@무무/g;
 /* 아바타는 GitHub Pages 정적 파일(img/)에서 불러옵니다(Firestore 읽기 0건). */
 const AVATAR_BY_MEMBER = { myeonggwan: "img/ceo.png?v=38", pickle: "img/pico.png?v=38", muse: "img/mumu.png?v=38" };
 const AVATAR_BY_AUTHOR = {
@@ -66,6 +69,7 @@ const bandDate = $("#bandDate"), officeLine = $("#officeLine");
 const memberList = $("#memberList"), chatLog = $("#chatLog"), recentChat = $("#recentChat");
 const approvalCard = $("#approvalCard"), approvalList = $("#approvalList"), approvalCount = $("#approvalCount");
 const chatForm = $("#chatForm"), chatInput = $("#chatInput"), sendBtn = $("#sendBtn"), chatBadge = $("#chatBadge");
+const chatTags = $("#chatTags");
 const chatMore = $("#chatMore"), logMore = $("#logMore");
 const logForm = $("#logForm"), logInput = $("#logInput"), logSendBtn = $("#logSendBtn");
 const logList = $("#logList"), logNotice = $("#logNotice"), logHint = $("#logHint");
@@ -782,6 +786,78 @@ function appendImagePreviews(li, text) {
   });
 }
 
+function appendMentionText(el, raw) {
+  const str = String(raw || "");
+  if (!str) return;
+  MENTION_RE.lastIndex = 0;
+  let last = 0;
+  let match;
+  while ((match = MENTION_RE.exec(str)) !== null) {
+    if (match.index > last) el.appendChild(document.createTextNode(str.slice(last, match.index)));
+    const chip = document.createElement("span");
+    chip.className = "mention-chip" + (MENTION_CLASS[match[0]] ? " " + MENTION_CLASS[match[0]] : "");
+    chip.textContent = match[0];
+    el.appendChild(chip);
+    last = match.index + match[0].length;
+  }
+  if (last < str.length) el.appendChild(document.createTextNode(str.slice(last)));
+}
+
+/* 입력창 안에서 같은 태그가 단어로 이미 들어있는지 찾습니다(앞뒤 공백 또는 문장 끝). */
+function findMentionToken(value, tag) {
+  let idx = value.indexOf(tag);
+  while (idx >= 0) {
+    const before = idx === 0 ? "" : value.charAt(idx - 1);
+    const after = value.charAt(idx + tag.length);
+    if ((!before || /\s/.test(before)) && (!after || /\s/.test(after))) return idx;
+    idx = value.indexOf(tag, idx + 1);
+  }
+  return -1;
+}
+
+/* 빠른 태그 칩: 커서 위치(없으면 맨 앞)에 "@피코 "처럼 공백까지 깔끔하게 넣습니다. */
+function insertMention(tag) {
+  if (!tag) return;
+  const value = chatInput.value;
+  const existing = findMentionToken(value, tag);
+  if (existing >= 0) {
+    const pos = existing + tag.length;
+    chatInput.focus();
+    try { chatInput.setSelectionRange(pos, pos); } catch (_) {}
+    return;
+  }
+  const max = chatInput.maxLength > 0 ? chatInput.maxLength : 500;
+  let start = typeof chatInput.selectionStart === "number" ? chatInput.selectionStart : 0;
+  let end = typeof chatInput.selectionEnd === "number" ? chatInput.selectionEnd : start;
+  if (start < 0 || start > value.length) start = value.length;
+  if (end < start || end > value.length) end = start;
+  const before = value.slice(0, start);
+  const after = value.slice(end);
+  const lead = before && !/\s$/.test(before) ? " " : "";
+  const trail = !after || !/^\s/.test(after) ? " " : "";
+  const insert = lead + tag + trail;
+  if (value.length - (end - start) + insert.length > max) {
+    toast("500자까지 남길 수 있습니다.");
+    chatInput.focus();
+    return;
+  }
+  chatInput.value = before + insert + after;
+  const caret = before.length + lead.length + tag.length + (trail ? trail.length : 0);
+  chatInput.focus();
+  try { chatInput.setSelectionRange(caret, caret); } catch (_) {}
+}
+
+if (chatTags) {
+  chatTags.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".tag-chip")) e.preventDefault();
+  });
+  chatTags.addEventListener("click", (e) => {
+    const chip = e.target.closest(".tag-chip");
+    if (!chip) return;
+    insertMention(chip.dataset.mention || chip.textContent.trim());
+  });
+}
+
 function renderChat(nearBottom) {
   const first = !chatReady;
   chatLog.textContent = "";
@@ -820,7 +896,7 @@ function renderChat(nearBottom) {
 
     const text = document.createElement("p");
     text.className = "msg-text";
-    text.textContent = m.text || "";
+    appendMentionText(text, m.text || "");
 
     li.append(head, text);
     appendImagePreviews(li, m.text || "");
