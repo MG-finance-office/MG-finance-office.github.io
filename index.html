@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/pico.png">
-<link rel="stylesheet" href="styles.css?v=42">
+<link rel="stylesheet" href="styles.css?v=43">
 </head>
 <body>
 
@@ -22,13 +22,9 @@
     <h1 class="gate-title">MG Finance Office</h1>
     <p class="gate-sub">조명관 FC의 1인 AI 오피스</p>
 
-    <input type="text" name="username" autocomplete="username" value="mg-office" readonly tabindex="-1" aria-hidden="true" class="sr-only">
-    <label class="field-label" for="pw">입장 비밀번호</label>
-    <input class="field-input" id="pw" type="password" name="password" autocomplete="current-password"
-           inputmode="text" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" required placeholder="비밀번호">
-    <p class="gate-error" id="gateError" role="alert" hidden>비밀번호가 맞지 않습니다.</p>
-    <button class="btn-primary" type="submit" id="gateBtn">들어가기</button>
-    <p class="gate-hint">한 번 들어간 기기에서는 다음부터 바로 열립니다.<br>비밀번호를 저장하면 삼성 패스·구글 비밀번호 관리자로도 채워집니다.</p>
+    <p class="gate-error" id="gateError" role="alert" hidden></p>
+    <button class="btn-primary" type="submit" id="gateBtn">Google로 로그인</button>
+    <p class="gate-hint">허용된 대표님 계정으로만 들어갈 수 있어요.<br>한 번 로그인하면 이 기기에서는 세션이 유지됩니다.</p>
   </form>
 </div>
 
@@ -205,7 +201,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="app.js?v=42"></script>
+<script type="module" src="app.js?v=43"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
 </html>

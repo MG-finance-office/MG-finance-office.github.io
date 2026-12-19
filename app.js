@@ -4,6 +4,10 @@ import {
   getFirestore, collection, doc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc,
   getDocs, query, orderBy, limit, startAfter, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
+  setPersistence, browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 /* ── 설정 ───────────────────────────────────────────── */
 const firebaseConfig = {
@@ -15,9 +19,8 @@ const firebaseConfig = {
   appId: "1:759281439729:web:7eb02ea3dd1cae3e6b6a50"
 };
 
-/* 입장 비밀번호는 SHA-256 해시만 둡니다 (평문 없음) */
-const PASSWORD_HASH = "9a8c7f22319698939fa4a7cd96455b4ef4f3c97225c8b8354fc6accc2779f680";
-const STORAGE_KEY = "mgfo.auth.v1";
+/* 허용 계정은 이메일 평문 대신 SHA-256 해시만 둡니다 */
+const ALLOWED_EMAIL_HASH = "54a65ba36b38dfa131602df8511efa6ed0ab6ed37e7d789abb228b5d6f3392d3";
 
 /* 웹에서 직접 남기는 글의 작성자는 대표(명관)로 고정합니다 */
 const SELF_AUTHOR = "대표";
@@ -57,7 +60,7 @@ const SEED_MEMBERS = [
 /* ── DOM ───────────────────────────────────────────── */
 const $ = (s, r = document) => r.querySelector(s);
 const gate = $("#gate"), office = $("#office");
-const loginForm = $("#loginForm"), pwInput = $("#pw"), gateError = $("#gateError"), gateBtn = $("#gateBtn");
+const loginForm = $("#loginForm"), gateError = $("#gateError"), gateBtn = $("#gateBtn");
 const liveEl = $("#live"), liveText = $("#liveText");
 const bandDate = $("#bandDate"), officeLine = $("#officeLine");
 const memberList = $("#memberList"), chatLog = $("#chatLog"), recentChat = $("#recentChat");
@@ -157,11 +160,17 @@ async function sha256(text) {
 }
 
 /* ── 인증 ───────────────────────────────────────────── */
-function showGate() {
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+function showGate(message) {
   gate.hidden = false;
   office.hidden = true;
-  pwInput.value = "";
-  gateError.hidden = true;
+  gateBtn.disabled = false;
+  gateBtn.textContent = "Google로 로그인";
+  if (message) { gateError.textContent = message; gateError.hidden = false; }
+  else gateError.hidden = true;
 }
 function showOffice() {
   gate.hidden = true;
@@ -173,40 +182,37 @@ function showOffice() {
   applyPanel(activePanel, false);
 }
 
-if (!window.crypto || !window.crypto.subtle) {
-  gateError.textContent = "이 브라우저에서는 보안 연결(https)로만 열 수 있습니다.";
-  gateError.hidden = false;
-}
-
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const value = pwInput.value;
-  if (!value) { pwInput.focus(); return; }
   gateBtn.disabled = true;
+  gateBtn.textContent = "로그인 중…";
+  gateError.hidden = true;
   try {
-    const hash = await sha256(value);
-    if (hash === PASSWORD_HASH) {
-      try { localStorage.setItem(STORAGE_KEY, hash); } catch (_) {}
-      gateError.hidden = true;
-      showOffice();
-    } else {
-      gateError.hidden = false;
-      pwInput.select();
-    }
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    await signInWithPopup(auth, provider);
   } catch (err) {
-    gateError.textContent = "암호를 계산하지 못했습니다. 페이지를 새로 고쳐 주세요.";
-    gateError.hidden = false;
-  } finally {
-    gateBtn.disabled = false;
+    if (err && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
+      showGate("로그인하지 못했습니다. 다시 시도해 주세요.");
+    } else showGate();
   }
 });
 
-pwInput.addEventListener("input", () => { gateError.hidden = true; });
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { showGate(); return; }
+  const email = String(user.email || "").trim().toLowerCase();
+  const hash = email ? await sha256(email) : "";
+  if (hash !== ALLOWED_EMAIL_HASH) {
+    await signOut(auth).catch(() => {});
+    showGate("허용되지 않은 계정입니다.");
+    return;
+  }
+  showOffice();
+});
 
-$("#lockBtn").addEventListener("click", () => {
-  try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+$("#lockBtn").addEventListener("click", async () => {
+  await signOut(auth).catch(() => {});
   showGate();
-  setTimeout(() => pwInput.focus(), 60);
 });
 
 /* ── 탭 ─────────────────────────────────────────────── */
@@ -257,8 +263,7 @@ document.querySelectorAll("[data-goto]").forEach(b =>
 /* ── Firebase ───────────────────────────────────────── */
 function boot() {
   if (db) return;
-  const app = initializeApp(firebaseConfig);
-  db = getFirestore(app);
+  db = getFirestore(firebaseApp);
   watchMembers();
   watchReadState();
   watchMessages();
@@ -1133,8 +1138,5 @@ async function decideTask(t, decision) {
 (function start() {
   const hash = (location.hash || "").replace("#", "");
   if (hash && panels[hash]) activePanel = hash;
-  let saved = null;
-  try { saved = localStorage.getItem(STORAGE_KEY); } catch (_) {}
-  if (saved && saved === PASSWORD_HASH) showOffice();
-  else showGate();
+  showGate();
 })();
