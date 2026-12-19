@@ -1219,40 +1219,6 @@ async function decideTask(t, decision) {
 }
 
 
-/* ── 아이소메트릭 오피스 v47 ───────────────────────── */
-(function isoOffice() {
-  const wrap = $("#isoOffice"), toggle = $("#isoToggle"), rooms = $("#isoRooms"), badge = $("#isoBadge");
-  if (!wrap || !toggle || !rooms) return;
-  const KEY = "mgfo.isoOpen.v1";
-  function setOpen(open) {
-    wrap.classList.toggle("is-open", open);
-    rooms.hidden = !open;
-    toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    if (badge) badge.textContent = open ? "사무실 접기" : "사무실 펼치기";
-    try { localStorage.setItem(KEY, open ? "1" : "0"); } catch (_) {}
-  }
-  let saved = false;
-  try { saved = localStorage.getItem(KEY) === "1"; } catch (_) {}
-  setOpen(saved);
-  toggle.addEventListener("click", () => setOpen(!wrap.classList.contains("is-open")));
-  rooms.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-room]");
-    if (!btn) return;
-    const room = btn.dataset.room;
-    if (room === "ceo") {
-      const el = $("#memberList");
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-    } else if (room === "meeting") {
-      applyPanel("chat");
-    } else if (room === "pico" || room === "mumu") {
-      applyPanel("chat");
-      const mention = room === "pico" ? "@피코 " : "@무무 ";
-      if (!chatInput.value.includes(mention.trim())) chatInput.value = mention + chatInput.value;
-      setTimeout(() => chatInput.focus(), 60);
-    }
-  });
-})();
-
 /* ── 시작 ───────────────────────────────────────────── */
 (function start() {
   const hash = (location.hash || "").replace("#", "");
