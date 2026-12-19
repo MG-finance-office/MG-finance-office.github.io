@@ -249,6 +249,7 @@ function applyPanel(name, scroll = true) {
   } else {
     unreadDividerId = null;
   }
+  if (name === "log") requestAnimationFrame(() => { logList.scrollTop = logList.scrollHeight; });
   if (scroll) {
     try { history.replaceState(null, "", "#" + name); } catch (_) {}
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -471,8 +472,13 @@ function watchWorkLogs() {
       } else if (!olderLogs.length) {
         logsOldestSnap = snap.docs.length ? snap.docs[snap.docs.length - 1] : null;
       }
+      const nearBottom = logList.scrollHeight - logList.scrollTop - logList.clientHeight < 120;
       mergeWorkLogs();
       renderWorkLog();
+      if (activePanel === "log" && (nearBottom || !logList.dataset.ready)) {
+        requestAnimationFrame(() => { logList.scrollTop = logList.scrollHeight; });
+      }
+      logList.dataset.ready = "1";
       updateLogMoreButton();
     },
     (err) => {
@@ -523,10 +529,12 @@ async function loadOlderLogs() {
       logsOldestSnap = snap.docs[snap.docs.length - 1];
     }
     logsHasMore = snap.docs.length === LOG_PAGE;
+    const prevHeight = logList.scrollHeight;
+    const prevTop = logList.scrollTop;
     mergeWorkLogs();
     renderWorkLog();
     if (older.length) {
-      logList.scrollTop = logList.scrollHeight;
+      logList.scrollTop = prevTop + (logList.scrollHeight - prevHeight);
     } else {
       toast("더 이상 이전 기록이 없습니다.");
     }
@@ -883,7 +891,7 @@ function renderWorkLog() {
     group.items.push(w);
   });
 
-  groups.slice().reverse().forEach(group => {
+  groups.forEach(group => {
     const head = document.createElement("li");
     head.className = "wl-day";
     const name = document.createElement("span");
@@ -895,7 +903,7 @@ function renderWorkLog() {
     head.append(name, count);
     logList.appendChild(head);
 
-    group.items.slice().reverse().forEach(w => {
+    group.items.forEach(w => {
       const li = document.createElement("li");
       li.className = "wl-row";
 
@@ -937,7 +945,7 @@ logForm.addEventListener("submit", async (e) => {
       author: SELF_AUTHOR, text, createdAt: Timestamp.now()
     });
     logInput.value = "";
-    logList.scrollTop = 0;
+    requestAnimationFrame(() => { logList.scrollTop = logList.scrollHeight; });
     toast("기록을 남겼습니다.");
   } catch (err) {
     console.error(err);
