@@ -2,7 +2,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   getFirestore, collection, doc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc,
-  getDocs, query, orderBy, limit, startAfter, Timestamp
+  getDocs, query, orderBy, limit, startAfter, Timestamp, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
@@ -45,7 +45,7 @@ const AVATAR_BY_AUTHOR = {
   "피클": "img/pico.png?v=38", "피코": "img/pico.png?v=38",
   "뮤즈": "img/mumu.png?v=38", "무무": "img/mumu.png?v=38"
 };
-const MEMBER_STATES = ["작업 중", "대기", "자리 비움", "퇴근"];
+const MEMBER_STATES = ["작업 중", "대기", "자리 비움"];
 const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
 const MSG_PAGE = 30;
 const LOG_PAGE = 20;
@@ -71,7 +71,6 @@ const approvalCard = $("#approvalCard"), approvalList = $("#approvalList"), appr
 const chatForm = $("#chatForm"), chatInput = $("#chatInput"), sendBtn = $("#sendBtn"), chatBadge = $("#chatBadge");
 const chatTags = $("#chatTags");
 const chatMore = $("#chatMore"), logMore = $("#logMore");
-const logForm = $("#logForm"), logInput = $("#logInput"), logSendBtn = $("#logSendBtn");
 const logList = $("#logList"), logNotice = $("#logNotice"), logHint = $("#logHint");
 const toastEl = $("#toast");
 const rejectModal = $("#rejectModal"), rejectForm = $("#rejectForm");
@@ -274,6 +273,7 @@ function boot() {
   watchMessages();
   watchWorkLogs();
   watchTasks();
+  startPresence();
 }
 
 function setLive(state, text) {
@@ -569,6 +569,52 @@ function watchTasks() {
 }
 
 /* ── 멤버 ───────────────────────────────────────────── */
+function memberPresence(m) {
+  const seen = m.lastSeenAt || m.lastCheckedAt || null;
+  const seenDate = seen ? toDate(seen) : null;
+  const mins = seenDate ? Math.max(0, Math.floor((Date.now() - seenDate.getTime()) / 60000)) : null;
+  if (m.id === SELF_MEMBER_ID) {
+    const online = seenDate && (Date.now() - seenDate.getTime() <= 90000);
+    return { label: online ? "접속 중" : "자리 비움", online: !!online, mins, seenDate };
+  }
+  const stale = mins !== null && mins > 25;
+  return { label: MEMBER_STATES.includes(m.status) ? m.status : "대기", online: m.status === "작업 중", mins, seenDate, stale };
+}
+function agoText(mins) {
+  if (mins === null) return "";
+  if (mins < 1) return "방금 확인";
+  if (mins < 60) return "마지막 확인 " + mins + "분 전";
+  return "마지막 확인 " + Math.floor(mins / 60) + "시간 전";
+}
+async function touchPresence() {
+  if (!db || document.hidden) return;
+  try { await updateDoc(doc(db, "members", SELF_MEMBER_ID), { lastSeenAt: serverTimestamp() }); } catch (_) {}
+}
+let presenceTimer = null;
+function startPresence() {
+  if (presenceTimer) return;
+  touchPresence();
+  presenceTimer = setInterval(() => { touchPresence(); renderMembers(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { touchPresence(); renderMembers(); } });
+}
+function renderRooms() {
+  document.querySelectorAll(".room").forEach(btn => {
+    const m = members.find(x => x.id === btn.dataset.room);
+    const bubble = btn.querySelector(".room-bubble");
+    if (!m || !bubble) return;
+    const p = memberPresence(m);
+    bubble.hidden = !p.online;
+    bubble.textContent = p.label;
+    btn.classList.toggle("is-on", p.online);
+  });
+}
+document.querySelectorAll(".room").forEach(btn => btn.addEventListener("click", () => {
+  if (btn.dataset.room === "myeonggwan") { memberList.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  applyPanel("chat");
+  chatInput.value = (btn.dataset.room === "pickle" ? "@피코 " : "@무무 ") + chatInput.value.replace(/^@(피코|무무)\s*/, "");
+  chatInput.focus();
+}));
+
 function buildMemberRow(m) {
   const li = document.createElement("li");
   li.className = "member";
@@ -599,7 +645,11 @@ function buildMemberRow(m) {
   });
   sel.addEventListener("change", () => saveMember(li.dataset.id, { status: sel.value }));
 
-  head.append(name, sel);
+  const badge = document.createElement("span");
+  badge.className = "member-badge";
+  badge.hidden = true;
+
+  head.append(name, sel, badge);
 
   const note = document.createElement("input");
   note.className = "member-note";
@@ -608,7 +658,10 @@ function buildMemberRow(m) {
   note.placeholder = "한 줄 상태 메시지";
   note.addEventListener("change", () => saveMember(li.dataset.id, { note: note.value.trim() }));
 
-  body.append(head, note);
+  const meta = document.createElement("span");
+  meta.className = "member-meta";
+
+  body.append(head, note, meta);
   li.append(bar, init, body);
   return li;
 }
@@ -622,13 +675,27 @@ function updateMemberRow(li, m) {
   const editable = m.id === SELF_MEMBER_ID;
   li.classList.toggle("is-locked", !editable);
 
+  const p = memberPresence(m);
   const sel = li.querySelector(".member-status");
-  sel.disabled = !editable;
-  sel.title = editable ? "" : "본인만 바꿀 수 있어요";
-  sel.setAttribute("aria-label", displayName + " 상태" + (editable ? "" : " (읽기 전용)"));
-  if (document.activeElement !== sel) sel.value = MEMBER_STATES.includes(m.status) ? m.status : "대기";
-  sel.classList.toggle("is-working", m.status === "작업 중");
-  sel.classList.toggle("is-away", m.status === "자리 비움" || m.status === "퇴근");
+  const badge = li.querySelector(".member-badge");
+  if (editable) {
+    sel.hidden = true;
+    badge.hidden = false;
+    badge.textContent = p.label;
+    badge.classList.toggle("is-online", p.online);
+  } else {
+    badge.hidden = true;
+    sel.hidden = false;
+    sel.disabled = true;
+    sel.title = "본인만 바꿀 수 있어요";
+    sel.setAttribute("aria-label", displayName + " 상태 (읽기 전용)");
+    if (document.activeElement !== sel) sel.value = p.label;
+    sel.classList.toggle("is-working", p.label === "작업 중");
+    sel.classList.toggle("is-away", p.label === "자리 비움");
+  }
+  const meta = li.querySelector(".member-meta");
+  meta.textContent = agoText(p.mins) + (p.stale ? " · 확인 지연" : "");
+  meta.classList.toggle("is-stale", !!p.stale);
 
   const note = li.querySelector(".member-note");
   note.readOnly = !editable;
@@ -649,6 +716,7 @@ function renderMembers() {
     const at = memberList.children[idx];
     if (at !== li) memberList.insertBefore(li, at || null);
   });
+  renderRooms();
 }
 
 async function saveMember(id, patch) {
@@ -676,7 +744,7 @@ function renderSummary() {
     const last = working[working.length - 1];
     parts.push("지금 " + working.join("·") + josa(last, "이", "가") + " 일하는 중");
   } else if (members.length) {
-    parts.push(members.some(m => m.status === "자리 비움" || m.status === "퇴근") ? "사무실이 조용합니다" : "셋 다 대기 중");
+    parts.push(members.some(m => m.status === "자리 비움") ? "사무실이 조용합니다" : "셋 다 대기 중");
   } else {
     parts.push("사무실을 열고 있습니다");
   }
@@ -937,7 +1005,7 @@ chatForm.addEventListener("submit", async (e) => {
 function showLogNotice(on) {
   logBlocked = on;
   logNotice.hidden = !on;
-  logHint.textContent = on ? "규칙 추가 전에는 기록을 쌓을 수 없습니다" : "업무 진행과 인수인계를 남깁니다";
+  logHint.textContent = on ? "규칙 추가 전에는 기록을 쌓을 수 없습니다" : "업무 진행과 인수인계 기록입니다";
   logNotice.textContent = "";
   if (!on) return;
   const main = document.createElement("strong");
@@ -954,7 +1022,7 @@ function renderWorkLog() {
     li.className = "empty";
     li.textContent = logBlocked
       ? "규칙을 추가하면 이곳에 업무 기록이 날짜별로 쌓입니다."
-      : "아직 남긴 업무 기록이 없습니다. 아래에서 첫 기록을 남겨 보세요.";
+      : "아직 남긴 업무 기록이 없습니다.";
     logList.appendChild(li);
     return;
   }
@@ -1011,32 +1079,6 @@ function renderWorkLog() {
   });
 }
 
-logForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const text = logInput.value.trim();
-  if (!text) return;
-  if (text.length > 500) { toast("500자까지 남길 수 있습니다."); return; }
-  logSendBtn.disabled = true;
-  try {
-    await addDoc(collection(db, "work_logs"), {
-      author: SELF_AUTHOR, text, createdAt: Timestamp.now()
-    });
-    logInput.value = "";
-    requestAnimationFrame(() => { logList.scrollTop = logList.scrollHeight; });
-    toast("기록을 남겼습니다.");
-  } catch (err) {
-    console.error(err);
-    if (err && (err.code === "permission-denied" || /insufficient permissions/i.test(err.message || ""))) {
-      showLogNotice(true);
-      toast("기록을 남기지 못했습니다. Firestore 규칙에 work_logs를 추가해 주세요.");
-    } else {
-      toast("기록을 남기지 못했습니다. 연결을 확인해 주세요.");
-    }
-  } finally {
-    logSendBtn.disabled = false;
-    logInput.focus();
-  }
-});
 
 /* ── 결재 대기 ───────────────────────────────────────── */
 function isApprovalPending(t) {

@@ -536,3 +536,16 @@ body.modal-open{overflow:hidden}
 /* 입력창 밀림 방지: 채팅/기록판에서는 페이지 스크롤을 잠그고 카드 안에서만 스크롤 */
 .page:has(>.panel:not([hidden]) .sheet--chat){overflow:hidden;padding-bottom:12px}
 .sheet--chat{max-height:100%}
+
+/* v51 오피스 개편 */
+.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.room{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 4px 12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#F8FAFC,#EEF2FF);cursor:pointer;font:inherit}
+.room-name{font-size:14px;font-weight:800;color:var(--ink)}
+.room-who{font-size:12px;color:var(--muted)}
+.room-bubble{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:3px 9px;border-radius:999px;background:var(--emerald,#059669);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;animation:bubbleFloat 1.6s ease-in-out infinite}
+.room-bubble::after{content:"";position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);border:4px solid transparent;border-top-color:var(--emerald,#059669);border-bottom:0}
+@keyframes bubbleFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-3px)}}
+.member-badge{padding:4px 10px;border-radius:999px;background:#F1F5F9;color:var(--muted);font-size:12px;font-weight:700}
+.member-badge.is-online{background:#D1FAE5;color:#047857}
+.member-meta{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.member-meta.is-stale{color:#B45309;font-weight:700}

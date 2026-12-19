@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/pico.png">
-<link rel="stylesheet" href="styles.css?v=50">
+<link rel="stylesheet" href="styles.css?v=51">
 </head>
 <body>
 
@@ -64,6 +64,12 @@
           <a class="quick-link" href="https://pickle.com/m/vLwf26OW_TOygNi9Xclh8Q" target="_blank" rel="noopener noreferrer">면책·감액 계산기</a>
         </div>
 
+        <div class="rooms" id="rooms" aria-label="사무실 방">
+          <button class="room" type="button" data-room="myeonggwan"><span class="room-bubble" hidden>접속 중</span><span class="room-name">대표실</span><span class="room-who">명관</span></button>
+          <button class="room" type="button" data-room="pickle"><span class="room-bubble" hidden>작업 중</span><span class="room-name">비서실</span><span class="room-who">피코</span></button>
+          <button class="room" type="button" data-room="muse"><span class="room-bubble" hidden>작업 중</span><span class="room-name">제작실</span><span class="room-who">무무</span></button>
+        </div>
+
         <!-- 결재 대기 건이 있을 때만 보이는 카드 -->
         <section class="approval-card" id="approvalCard" aria-labelledby="approvalTitle" hidden>
           <div class="approval-card-head">
@@ -78,7 +84,7 @@
           <div class="col">
             <div class="sec-head">
               <h2 class="sec-title">함께 일하는 사람</h2>
-              <span class="sec-note">내 상태만 눌러 바꿀 수 있어요</span>
+              <span class="sec-note">접속 상태는 자동으로 표시돼요</span>
             </div>
             <ul class="members" id="memberList">
               <li class="member is-placeholder" aria-hidden="true"><span class="member-bar"></span><span class="member-init"></span><span class="member-body"><span class="ph-line w50"></span><span class="ph-line w30"></span></span></li>
@@ -173,22 +179,16 @@
       <div class="sheet sheet--chat">
         <div class="chat-head">
           <h2 class="sec-title">업무 기록판</h2>
-          <p class="sec-note" id="logHint">업무 진행과 인수인계를 남깁니다</p>
+          <p class="sec-note" id="logHint">업무 진행과 인수인계 기록입니다</p>
         </div>
 
         <p class="notice" id="logNotice" role="status" hidden></p>
 
         <button class="load-more" id="logMore" type="button" hidden>이전 기록 더 보기</button>
         <ul class="log log--ledger" id="logList" aria-live="polite">
-          <li class="empty">아직 남긴 업무 기록이 없습니다. 아래에서 첫 기록을 남겨 보세요.</li>
+          <li class="empty">아직 남긴 업무 기록이 없습니다.</li>
         </ul>
 
-        <form class="composer" id="logForm">
-          <div class="composer-row">
-            <input class="composer-input" id="logInput" type="text" autocomplete="off" maxlength="500" placeholder="업무 기록을 남기세요" aria-label="업무 기록">
-            <button class="send" type="submit" id="logSendBtn" aria-label="남기기">남기기</button>
-          </div>
-        </form>
       </div>
     </section>
 
@@ -212,7 +212,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="app.js?v=50"></script>
+<script type="module" src="app.js?v=51"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
 </html>
