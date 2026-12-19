@@ -555,3 +555,13 @@ body.modal-open{overflow:hidden}
 .room{background:transparent;border:0;padding:0}
 .room-name,.room-who{display:none}
 .room-bubble{top:6%}
+
+/* v53 움직이는 배너 */
+.rooms{overflow:hidden}
+.rooms::before{content:"";position:absolute;inset:0;background:url("img/office-isometric-top3.jpg") center/cover no-repeat;animation:roomBreath 5s ease-in-out infinite;transform-origin:50% 60%}
+.rooms{background:none}
+.room{position:relative;z-index:1}
+@keyframes roomBreath{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.035) translateY(-4px)}}
+.rooms::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 48%,transparent 62%);background-size:250% 100%;animation:roomShine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes roomShine{0%{background-position:120% 0}55%,100%{background-position:-30% 0}}
+@media (prefers-reduced-motion:reduce){.rooms::before,.rooms::after,.room-bubble{animation:none}}
