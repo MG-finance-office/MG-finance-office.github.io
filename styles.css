@@ -251,6 +251,19 @@ input,select,textarea{font:inherit;color:inherit}
 .member-note:hover{border-bottom-color:var(--line-soft)}
 .member-note::placeholder{color:#9AA8B8}
 .member-note:focus{outline:none;border-bottom-color:var(--blue)}
+/* 다른 멤버 행은 읽기 전용 — 화살표·밑줄 없이 상태만 보여 줍니다 */
+.member.is-locked .member-status{
+  background-image:none;
+  border-color:transparent;
+  padding-right:2px;
+  cursor:default;
+  opacity:1;
+  -webkit-text-fill-color:currentColor;
+}
+.member.is-locked .member-status.is-working{border-color:#BFE8D8}
+.member.is-locked .member-note{cursor:default}
+.member.is-locked .member-note:hover{border-bottom-color:transparent}
+.member.is-locked .member-note:focus{border-bottom-color:transparent}
 
 /* 스켈레톤 */
 .member.is-placeholder{opacity:.6}

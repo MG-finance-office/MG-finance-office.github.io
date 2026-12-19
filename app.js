@@ -22,6 +22,10 @@ const STORAGE_KEY = "mgfo.auth.v1";
 /* 웹에서 직접 남기는 글의 작성자는 대표(명관)로 고정합니다 */
 const SELF_AUTHOR = "대표";
 
+/* 웹 화면에서 상태·한 줄 설명을 바꿀 수 있는 멤버는 대표 본인만입니다.
+   피코·무무 행은 읽기 전용으로 두고, 각자 자기 상태만 직접 갱신합니다. */
+const SELF_MEMBER_ID = "myeonggwan";
+
 const MEMBER_ORDER = ["myeonggwan", "pickle", "muse"];
 const MEMBER_COLOR = { myeonggwan: "#1D4ED8", pickle: "#059669", muse: "#7C3AED" };
 const AUTHOR_COLOR = { "대표": "#1D4ED8", "피코": "#059669", "피클": "#059669", "무무": "#7C3AED", "뮤즈": "#7C3AED" };
@@ -598,14 +602,21 @@ function updateMemberRow(li, m) {
   renderMemberAvatar(li.querySelector(".member-init"), AVATAR_BY_MEMBER[m.id] || "", (displayName || "?").slice(0, 1));
   li.querySelector(".member-name").textContent = displayName;
 
+  const editable = m.id === SELF_MEMBER_ID;
+  li.classList.toggle("is-locked", !editable);
+
   const sel = li.querySelector(".member-status");
-  sel.setAttribute("aria-label", displayName + " 상태");
+  sel.disabled = !editable;
+  sel.title = editable ? "" : "본인만 바꿀 수 있어요";
+  sel.setAttribute("aria-label", displayName + " 상태" + (editable ? "" : " (읽기 전용)"));
   if (document.activeElement !== sel) sel.value = MEMBER_STATES.includes(m.status) ? m.status : "대기";
   sel.classList.toggle("is-working", m.status === "작업 중");
   sel.classList.toggle("is-away", m.status === "자리 비움" || m.status === "퇴근");
 
   const note = li.querySelector(".member-note");
-  note.setAttribute("aria-label", displayName + " 한 줄 상태 메시지");
+  note.readOnly = !editable;
+  note.title = editable ? "" : "본인만 바꿀 수 있어요";
+  note.setAttribute("aria-label", displayName + " 한 줄 상태 메시지" + (editable ? "" : " (읽기 전용)"));
   if (document.activeElement !== note && note.value !== (m.note || "")) note.value = m.note || "";
 }
 
@@ -624,6 +635,7 @@ function renderMembers() {
 }
 
 async function saveMember(id, patch) {
+  if (id !== SELF_MEMBER_ID) return;
   try {
     await updateDoc(doc(db, "members", id), { ...patch, updatedAt: Timestamp.now() });
   } catch (err) {
