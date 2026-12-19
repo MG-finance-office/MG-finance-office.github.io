@@ -565,3 +565,14 @@ body.modal-open{overflow:hidden}
 .rooms::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 48%,transparent 62%);background-size:250% 100%;animation:roomShine 4.5s ease-in-out infinite;pointer-events:none}
 @keyframes roomShine{0%{background-position:120% 0}55%,100%{background-position:-30% 0}}
 @media (prefers-reduced-motion:reduce){.rooms::before,.rooms::after,.room-bubble{animation:none}}
+
+/* v54 방별 움직임: 접속/작업 중일 때만 */
+.rooms{background:none;overflow:hidden}
+.rooms::before,.rooms::after{display:none}
+.room{overflow:hidden;cursor:default;pointer-events:none}
+.room::before{content:"";position:absolute;inset:0;background:url("img/office-isometric-top3.jpg") no-repeat;background-size:300% 100%}
+.room[data-room="myeonggwan"]::before{background-position:0% 50%}
+.room[data-room="pickle"]::before{background-position:50% 50%}
+.room[data-room="muse"]::before{background-position:100% 50%}
+.room.is-on::before{animation:roomBreath 2.6s ease-in-out infinite}
+.room-bubble{z-index:2}

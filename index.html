@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/pico.png">
-<link rel="stylesheet" href="styles.css?v=53">
+<link rel="stylesheet" href="styles.css?v=54">
 </head>
 <body>
 
@@ -49,7 +49,7 @@
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="오피스 메뉴">
     <button class="tab is-on" id="tab-status" role="tab" type="button" data-panel="status" aria-selected="true" aria-controls="panel-status">전체 현황</button>
-    <button class="tab" id="tab-chat" role="tab" type="button" data-panel="chat" aria-selected="false" aria-controls="panel-chat">팀 채팅방<span class="tab-badge" id="chatBadge" hidden aria-label="안 읽은 글"></span></button>
+    <button class="tab" id="tab-chat" role="tab" type="button" data-panel="chat" aria-selected="false" aria-controls="panel-chat">팀 채팅방<span class="tab-badge" id="chatBadge" hidden aria-label="안 읽은 글"></span></div>
     <button class="tab" id="tab-log" role="tab" type="button" data-panel="log" aria-selected="false" aria-controls="panel-log">업무 기록판</button>
   </nav>
 
@@ -65,9 +65,9 @@
         </div>
 
         <div class="rooms" id="rooms" aria-label="사무실 방">
-          <button class="room" type="button" data-room="myeonggwan"><span class="room-bubble" hidden>접속 중</span><span class="room-name">대표실</span><span class="room-who">명관</span></button>
-          <button class="room" type="button" data-room="pickle"><span class="room-bubble" hidden>작업 중</span><span class="room-name">비서실</span><span class="room-who">피코</span></button>
-          <button class="room" type="button" data-room="muse"><span class="room-bubble" hidden>작업 중</span><span class="room-name">제작실</span><span class="room-who">무무</span></button>
+          <div class="room" data-room="myeonggwan" aria-hidden="true"><span class="room-bubble" hidden>접속 중</span><span class="room-name">대표실</span><span class="room-who">명관</span></div>
+          <div class="room" data-room="pickle" aria-hidden="true"><span class="room-bubble" hidden>작업 중</span><span class="room-name">비서실</span><span class="room-who">피코</span></div>
+          <div class="room" data-room="muse" aria-hidden="true"><span class="room-bubble" hidden>작업 중</span><span class="room-name">제작실</span><span class="room-who">무무</span></div>
         </div>
 
         <!-- 결재 대기 건이 있을 때만 보이는 카드 -->
@@ -212,7 +212,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="app.js?v=53"></script>
+<script type="module" src="app.js?v=54"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
 </html>
