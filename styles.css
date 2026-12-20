@@ -539,7 +539,7 @@ body.modal-open{overflow:hidden}
 
 /* v51 오피스 개편 */
 .rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-.room{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 4px 12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#F8FAFC,#EEF2FF);cursor:pointer;font:inherit}
+.room{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 4px 10px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#F8FAFC,#EEF2FF);cursor:pointer;font:inherit}
 .room-name{font-size:14px;font-weight:800;color:var(--ink)}
 .room-who{font-size:12px;color:var(--muted)}
 .room-bubble{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:3px 9px;border-radius:999px;background:var(--emerald,#059669);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;animation:bubbleFloat 1.6s ease-in-out infinite}
@@ -549,3 +549,8 @@ body.modal-open{overflow:hidden}
 .member-badge.is-online{background:#D1FAE5;color:#047857}
 .member-meta{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
 .member-meta.is-stale{color:#B45309;font-weight:700}
+
+.room-media{position:relative;display:block;width:100%;aspect-ratio:3/4;max-height:150px;overflow:hidden;border-radius:10px;background:#fff}
+.room-media img,.room-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.room-media video{opacity:0;transition:opacity .25s}
+.room.is-playing .room-media video{opacity:1}

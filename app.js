@@ -612,6 +612,24 @@ function startPresence() {
   presenceTimer = setInterval(() => { touchPresence(); renderMembers(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { touchPresence(); renderMembers(); } });
 }
+
+let roomMediaPromise=null;
+function loadRoomMedia(){
+  if(!roomMediaPromise){
+    roomMediaPromise=import("./media-data.js?v=53").then(({ROOM_MEDIA})=>{
+      const stillKey={myeonggwan:"ceoStill",pickle:"pickleStill",muse:"museStill"};
+      const videoKey={myeonggwan:"ceo",pickle:"pickle",muse:"muse"};
+      document.querySelectorAll(".room").forEach(btn=>{
+        const room=btn.dataset.room;
+        const img=btn.querySelector("img"); const video=btn.querySelector("video");
+        if(img) img.src=ROOM_MEDIA[stillKey[room]];
+        if(video){ video.poster=ROOM_MEDIA[stillKey[room]]; video.src=ROOM_MEDIA[videoKey[room]]; }
+      });
+    }).catch(()=>{});
+  }
+  return roomMediaPromise;
+}
+loadRoomMedia();
 function renderRooms() {
   document.querySelectorAll(".room").forEach(btn => {
     const m = members.find(x => x.id === btn.dataset.room);
@@ -621,6 +639,14 @@ function renderRooms() {
     bubble.hidden = !p.online;
     bubble.textContent = p.label;
     btn.classList.toggle("is-on", p.online);
+    const video = btn.querySelector("video");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (video && p.online && !reduceMotion && !document.hidden) {
+      loadRoomMedia().then(() => video.play().then(() => btn.classList.add("is-playing")).catch(() => btn.classList.remove("is-playing")));
+    } else if (video) {
+      video.pause();
+      btn.classList.remove("is-playing");
+    }
   });
 }
 document.querySelectorAll(".room").forEach(btn => btn.addEventListener("click", () => {
@@ -1282,3 +1308,5 @@ async function decideTask(t, decision) {
   if (hash && panels[hash]) activePanel = hash;
   showGate();
 })();
+
+document.addEventListener("visibilitychange", () => { if (document.hidden) document.querySelectorAll(".room video").forEach(v => v.pause()); else renderRooms(); });
