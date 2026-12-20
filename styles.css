@@ -539,7 +539,7 @@ body.modal-open{overflow:hidden}
 
 /* v51 오피스 개편 */
 .rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-.room{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 4px 10px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#F8FAFC,#EEF2FF);cursor:pointer;font:inherit}
+.room{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 4px 10px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#F8FAFC,#EEF2FF);font:inherit}
 .room-name{font-size:14px;font-weight:800;color:var(--ink)}
 .room-who{font-size:12px;color:var(--muted)}
 .room-bubble{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:3px 9px;border-radius:999px;background:var(--emerald,#059669);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;animation:bubbleFloat 1.6s ease-in-out infinite}

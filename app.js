@@ -616,7 +616,7 @@ function startPresence() {
 let roomMediaPromise=null;
 function loadRoomMedia(){
   if(!roomMediaPromise){
-    roomMediaPromise=import("./media-data.js?v=53").then(({ROOM_MEDIA})=>{
+    roomMediaPromise=import("./media-data.js?v=54").then(({ROOM_MEDIA})=>{
       const stillKey={myeonggwan:"ceoStill",pickle:"pickleStill",muse:"museStill"};
       const videoKey={myeonggwan:"ceo",pickle:"pickle",muse:"muse"};
       document.querySelectorAll(".room").forEach(btn=>{
@@ -649,12 +649,6 @@ function renderRooms() {
     }
   });
 }
-document.querySelectorAll(".room").forEach(btn => btn.addEventListener("click", () => {
-  if (btn.dataset.room === "myeonggwan") { memberList.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-  applyPanel("chat");
-  chatInput.value = (btn.dataset.room === "pickle" ? "@피코 " : "@무무 ") + chatInput.value.replace(/^@(피코|무무)\s*/, "");
-  chatInput.focus();
-}));
 
 function buildMemberRow(m) {
   const li = document.createElement("li");
