@@ -39,11 +39,11 @@ const OWNER_DISPLAY_NAME = { "대표": "명관", "피클": "피코", "뮤즈": "
 const MENTION_CLASS = { "@명관": "mention-chip--ceo", "@피코": "mention-chip--pico", "@무무": "mention-chip--mumu" };
 const MENTION_RE = /@명관|@피코|@무무/g;
 /* 아바타는 GitHub Pages 정적 파일(img/)에서 불러옵니다(Firestore 읽기 0건). */
-const AVATAR_BY_MEMBER = { myeonggwan: "img/ceo.png?v=38", pickle: "img/pico.png?v=38", muse: "img/mumu.png?v=38" };
+const AVATAR_BY_MEMBER = { myeonggwan: "img/ceo.png?v=38", pickle: "img/pico.png?v=38", muse: "img/mumu.svg?v=55" };
 const AVATAR_BY_AUTHOR = {
   "대표": "img/ceo.png?v=38",
   "피클": "img/pico.png?v=38", "피코": "img/pico.png?v=38",
-  "뮤즈": "img/mumu.png?v=38", "무무": "img/mumu.png?v=38"
+  "뮤즈": "img/mumu.svg?v=55", "무무": "img/mumu.svg?v=55"
 };
 const MEMBER_STATES = ["작업 중", "대기", "자리 비움"];
 const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
@@ -616,7 +616,7 @@ function startPresence() {
 let roomMediaPromise=null;
 function loadRoomMedia(){
   if(!roomMediaPromise){
-    roomMediaPromise=import("./media-data.js?v=54").then(({ROOM_MEDIA})=>{
+    roomMediaPromise=import("./media-data.js?v=55").then(({ROOM_MEDIA})=>{
       const stillKey={myeonggwan:"ceoStill",pickle:"pickleStill",muse:"museStill"};
       const videoKey={myeonggwan:"ceo",pickle:"pickle",muse:"muse"};
       document.querySelectorAll(".room").forEach(btn=>{
