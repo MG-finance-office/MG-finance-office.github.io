@@ -115,6 +115,18 @@ function toDate(ts) {
   if (typeof ts.toDate === "function") return ts.toDate();
   return new Date(ts);
 }
+/* 비었거나 잘못된 값은 null로 걸러 NaN이 비교·표시를 깨지 않게 합니다 */
+function validDate(ts) {
+  if (!ts) return null;
+  let d = null;
+  try {
+    if (typeof ts.toDate === "function") d = ts.toDate();
+    else if (typeof ts.getTime === "function") d = ts;
+    else if (typeof ts === "string" || typeof ts === "number") d = new Date(ts);
+    else if (typeof ts.seconds === "number") d = new Date(ts.seconds * 1000);
+  } catch (_) { d = null; }
+  return d && typeof d.getTime === "function" && Number.isFinite(d.getTime()) ? d : null;
+}
 function dayKey(date) {
   return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
 }
@@ -570,18 +582,21 @@ function watchTasks() {
 
 /* ── 멤버 ───────────────────────────────────────────── */
 function memberPresence(m) {
-  const seen = m.lastSeenAt || m.lastCheckedAt || null;
-  const seenDate = seen ? toDate(seen) : null;
+  // 마지막 확인 기준: 접속 하트비트(lastSeenAt)와 10분 감시 확인(lastCheckedAt) 중 더 최신 시각
+  const seenDates = [m.lastSeenAt, m.lastCheckedAt].map(validDate).filter(Boolean);
+  const seenDate = seenDates.length ? new Date(Math.max(...seenDates.map(d => d.getTime()))) : null;
   const mins = seenDate ? Math.max(0, Math.floor((Date.now() - seenDate.getTime()) / 60000)) : null;
   if (m.id === SELF_MEMBER_ID) {
-    const online = seenDate && (Date.now() - seenDate.getTime() <= 90000);
-    return { label: online ? "접속 중" : "자리 비움", online: !!online, mins, seenDate };
+    // 온라인(90초) 판정은 기존처럼 lastSeenAt(touchPresence 하트비트)만 기준으로 유지
+    const lastSeen = validDate(m.lastSeenAt);
+    const online = !!lastSeen && (Date.now() - lastSeen.getTime() <= 90000);
+    return { label: online ? "접속 중" : "자리 비움", online, mins, seenDate };
   }
   const stale = mins !== null && mins > 25;
   return { label: MEMBER_STATES.includes(m.status) ? m.status : "대기", online: m.status === "작업 중", mins, seenDate, stale };
 }
 function agoText(mins) {
-  if (mins === null) return "";
+  if (mins === null || !Number.isFinite(mins)) return "";
   if (mins < 1) return "방금 확인";
   if (mins < 60) return "마지막 확인 " + mins + "분 전";
   return "마지막 확인 " + Math.floor(mins / 60) + "시간 전";
