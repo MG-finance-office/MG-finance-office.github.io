@@ -285,7 +285,7 @@ input,select,textarea{font:inherit;color:inherit}
 .recent li:last-child{border-bottom:0}
 .recent .r-who{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--c,var(--muted))}
 .recent .r-who .avatar{width:16px;height:16px}
-.recent .r-time{font-size:11.5px;color:var(--muted)}
+.recent .r-time{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .recent .r-text{grid-column:1/-1;min-width:0;font-size:13.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ───── 채팅 ───── */
@@ -324,6 +324,10 @@ input,select,textarea{font:inherit;color:inherit}
 .msg.is-new{animation:msgIn .35s ease-out 1}
 .unread-divider{display:flex;align-items:center;gap:10px;margin:14px 0 4px;color:var(--danger);font-size:12px;font-weight:700;white-space:nowrap}
 .unread-divider::before,.unread-divider::after{content:"";height:1px;background:#F3B8B1;flex:1}
+/* 팀 채팅방 날짜 구분선(오늘·어제·12월 19일 (토)) — 옅은 선 사이 알약 배지 */
+.chat-day-sep{display:flex;align-items:center;gap:10px;margin:14px 0 6px;list-style:none}
+.chat-day-sep::before,.chat-day-sep::after{content:"";height:1px;background:var(--line-soft);flex:1}
+.chat-day-sep-label{display:inline-flex;align-items:center;height:24px;padding:0 11px;border-radius:999px;background:#EEF2F7;color:var(--ink-2);font-size:11.5px;font-weight:700;letter-spacing:-0.01em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
 @keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 /* ───── 업무 기록판(장부) ───── */
@@ -353,7 +357,9 @@ input,select,textarea{font:inherit;color:inherit}
   border-bottom:1px solid var(--line-soft);
 }
 .wl-row:last-child{border-bottom:0}
-.wl-time{font-size:11.5px;color:var(--muted);padding-top:1px;font-variant-numeric:tabular-nums}
+.wl-time{display:flex;flex-direction:column;align-items:flex-start;gap:1px;font-size:11.5px;color:var(--muted);padding-top:1px;font-variant-numeric:tabular-nums;line-height:1.25}
+.wl-date{font-size:10px;color:#94A3B8;letter-spacing:-0.01em;white-space:nowrap}
+.wl-clock{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
 .wl-body{min-width:0}
 .wl-who{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--c,var(--muted));margin-bottom:1px}
 .wl-who .avatar{width:16px;height:16px}

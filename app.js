@@ -130,8 +130,42 @@ function validDate(ts) {
 function dayKey(date) {
   return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
 }
+/* 달력상 며칠 차이인지(오늘 0, 어제 1) — 시각은 버리고 날짜만 비교합니다 */
+function wholeDaysAgo(date) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  return Math.round((today - day) / 86400000);
+}
+function monthDay(date) {
+  return String(date.getMonth() + 1).padStart(2, "0") + "/" + String(date.getDate()).padStart(2, "0");
+}
+function shortYear(date) {
+  return String(date.getFullYear()).slice(-2);
+}
+/* 카톡식 날짜 구분선·업무 기록판 날짜 헤더:
+   오늘 "오늘", 어제 "어제", 같은 해 이전 "12월 19일 (토)", 다른 해 "2025년 12월 31일 (수)" */
 function dayLabel(date) {
-  return (date.getMonth() + 1) + "월 " + date.getDate() + "일 (" + WEEKDAY[date.getDay()] + ")";
+  const diff = wholeDaysAgo(date);
+  if (diff === 0) return "오늘";
+  if (diff === 1) return "어제";
+  const md = (date.getMonth() + 1) + "월 " + date.getDate() + "일 (" + WEEKDAY[date.getDay()] + ")";
+  return date.getFullYear() === new Date().getFullYear() ? md : date.getFullYear() + "년 " + md;
+}
+/* 전체 현황 최근 대화·마지막 대화:
+   오늘 "21:05", 어제 "어제 21:05", 같은 해 이전 "12/19 21:05", 다른 해 "25/12/31 21:05" */
+function recentTimeLabel(date) {
+  const diff = wholeDaysAgo(date);
+  const hm = hhmm(date);
+  if (diff === 0) return hm;
+  if (diff === 1) return "어제 " + hm;
+  const md = monthDay(date);
+  return (date.getFullYear() === new Date().getFullYear() ? md : shortYear(date) + "/" + md) + " " + hm;
+}
+/* 업무 기록판 각 줄 날짜: "12/21" (해가 다르면 "25/12/21") */
+function ledgerDateLabel(date) {
+  const md = monthDay(date);
+  return date.getFullYear() === new Date().getFullYear() ? md : shortYear(date) + "/" + md;
 }
 function josa(word, withBatchim, withoutBatchim) {
   const last = word.trim().slice(-1);
@@ -784,7 +818,7 @@ function renderSummary() {
     parts.push("사무실을 열고 있습니다");
   }
   parts.push(tasks.length ? "맡긴 일 " + tasks.length + "건 중 " + doing + "건 진행" : "오늘 맡긴 일 없음");
-  if (messages.length) parts.push("마지막 대화 " + hhmm(toDate(messages[messages.length - 1].createdAt)));
+  if (messages.length) parts.push("마지막 대화 " + recentTimeLabel(toDate(messages[messages.length - 1].createdAt)));
 
   officeLine.textContent = "";
   parts.forEach((p, i) => {
@@ -820,7 +854,7 @@ function renderRecent() {
     who.appendChild(document.createTextNode(AUTHOR_LABEL[m.author] || m.author || "알 수 없음"));
     const time = document.createElement("span");
     time.className = "r-time";
-    time.textContent = hhmm(toDate(m.createdAt));
+    time.textContent = recentTimeLabel(toDate(m.createdAt));
     const text = document.createElement("span");
     text.className = "r-text";
     text.textContent = m.text || "";
@@ -973,7 +1007,21 @@ function renderChat(nearBottom) {
     chatReady = true;
     return;
   }
+  /* 병합·정렬이 끝난 messages 배열을 한 번만 돌며 날짜(YYYY-MM-DD)가 바뀔 때만 구분선을 넣습니다 */
+  let lastDayKey = null;
   messages.forEach((m, i) => {
+    const msgDate = toDate(m.createdAt);
+    const msgDayKey = dayKey(msgDate);
+    if (msgDayKey !== lastDayKey) {
+      lastDayKey = msgDayKey;
+      const daySep = document.createElement("li");
+      daySep.className = "chat-day-sep";
+      const daySepLabel = document.createElement("span");
+      daySepLabel.className = "chat-day-sep-label";
+      daySepLabel.textContent = dayLabel(msgDate);
+      daySep.appendChild(daySepLabel);
+      chatLog.appendChild(daySep);
+    }
     if (unreadDividerId && m.id === unreadDividerId) {
       const divider = document.createElement("li");
       divider.className = "unread-divider";
@@ -995,7 +1043,7 @@ function renderChat(nearBottom) {
     who.textContent = AUTHOR_LABEL[m.author] || m.author || "알 수 없음";
     const time = document.createElement("span");
     time.className = "msg-time";
-    time.textContent = hhmm(toDate(m.createdAt));
+    time.textContent = hhmm(msgDate);
     head.append(who, time);
 
     const text = document.createElement("p");
@@ -1087,9 +1135,17 @@ function renderWorkLog() {
       const li = document.createElement("li");
       li.className = "wl-row";
 
+      /* 시간 칸은 42px 그대로 두고 날짜(작게)·시간 2줄로 쌓습니다 */
+      const wDate = toDate(w.createdAt);
       const time = document.createElement("span");
       time.className = "wl-time";
-      time.textContent = hhmm(toDate(w.createdAt));
+      const timeDate = document.createElement("span");
+      timeDate.className = "wl-date";
+      timeDate.textContent = ledgerDateLabel(wDate);
+      const timeClock = document.createElement("span");
+      timeClock.className = "wl-clock";
+      timeClock.textContent = hhmm(wDate);
+      time.append(timeDate, timeClock);
 
       const body = document.createElement("div");
       body.className = "wl-body";
